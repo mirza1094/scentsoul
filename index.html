@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Scent &amp; Soul">
+<meta name="theme-color" content="#f7e6d8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1517" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Scent &amp; Soul</title>
+<style>
+:root{
+  --text:#1d1d1f; --sub:#6e6e73; --faint:rgba(60,40,30,.08);
+  --glass:rgba(255,255,255,.55); --glass-strong:rgba(255,253,251,.86);
+  --stroke:rgba(255,255,255,.75); --shadow:0 10px 30px rgba(90,50,25,.10), 0 1px 2px rgba(90,50,25,.06);
+  --accent:#c4703a; --accent2:#e39a5f; --green:#2b9a58; --red:#d4473f;
+  --input:rgba(255,255,255,.72); --chip:rgba(255,255,255,.62);
+  --b1:#ffd9bd; --b2:#f2d3f0; --b3:#ffe9b8; --base:#f7ece4;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --text:#f5f5f7; --sub:#a7a3a6; --faint:rgba(255,255,255,.08);
+    --glass:rgba(44,38,42,.55); --glass-strong:rgba(36,31,34,.9);
+    --stroke:rgba(255,255,255,.10); --shadow:0 10px 30px rgba(0,0,0,.35);
+    --accent:#eb9a5c; --accent2:#f3b77f; --green:#4cc27a; --red:#ff6b61;
+    --input:rgba(255,255,255,.08); --chip:rgba(255,255,255,.09);
+    --b1:#5b2f1c; --b2:#3d2347; --b3:#4d3a17; --base:#161214;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;background:var(--base);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;font-size:16px}
+body{padding-top:env(safe-area-inset-top);overscroll-behavior-y:none}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--base)}
+.bg span{position:absolute;border-radius:50%;filter:blur(60px);opacity:.9}
+.bg .b1{width:70vw;height:70vw;left:-20vw;top:-10vw;background:var(--b1)}
+.bg .b2{width:65vw;height:65vw;right:-25vw;top:30vh;background:var(--b2)}
+.bg .b3{width:60vw;height:60vw;left:-10vw;bottom:-15vw;background:var(--b3)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(175%);backdrop-filter:blur(26px) saturate(175%);
+  border:1px solid var(--stroke);box-shadow:var(--shadow)}
+
+/* Top bar */
+.top{display:flex;align-items:flex-end;justify-content:space-between;padding:14px 20px 6px}
+.top h1{margin:0;font-size:32px;letter-spacing:-.02em;font-weight:800}
+.top .kicker{font-size:13px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:.06em}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--sub)}
+.dot.ok{background:var(--green)} .dot.err{background:var(--red)} .dot.busy{background:var(--accent);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.3}}
+
+main{padding:4px 0 calc(110px + env(safe-area-inset-bottom))}
+.card{border-radius:22px;margin:12px 16px;padding:16px}
+.card-title{font-size:13px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.card-title a,.link{color:var(--accent);font-weight:600;text-transform:none;letter-spacing:0;font-size:14px}
+.hero .label{font-size:15px;font-weight:600;color:var(--sub)}
+.hero .big{font-size:44px;font-weight:800;letter-spacing:-.03em;margin:2px 0 4px}
+.pos .big{color:var(--green)} .neg .big{color:var(--red)}
+.sub{color:var(--sub);font-size:14px}
+.small{font-size:12.5px}
+.progress{height:8px;border-radius:99px;background:var(--faint);overflow:hidden;margin:12px 0 6px}
+.progress span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 16px}
+.grid2 .card{margin:0}
+.kpi .v{font-size:24px;font-weight:750;letter-spacing:-.02em;margin-top:4px}
+.kpi .l{font-size:13px;color:var(--sub);font-weight:600}
+.banner{display:flex;gap:12px;align-items:center}
+.banner .t{flex:1;font-size:14px}
+
+/* Lists */
+.list .row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--faint)}
+.list .row:last-child{border-bottom:0}
+.ic{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:19px;background:var(--chip);border:1px solid var(--stroke)}
+.grow{flex:1;min-width:0}
+.ttl{font-weight:600;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amt{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.amt.pos{color:var(--green)}
+.month{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.05em;margin:18px 4px 2px}
+.month:first-child{margin-top:0}
+.empty{text-align:center;color:var(--sub);padding:18px 6px;font-size:14px}
+
+/* Chips */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips.wrap{flex-wrap:wrap;overflow:visible;padding:2px 0}
+.chip{flex:none;padding:8px 13px;border-radius:999px;background:var(--chip);border:1px solid var(--stroke);font-size:14px;font-weight:550;white-space:nowrap}
+.chip.on{background:var(--accent);border-color:transparent;color:#fff}
+.chip.add{border-style:dashed;color:var(--accent)}
+
+.search{display:block;margin:6px 16px 8px;padding:11px 14px;border-radius:14px;width:calc(100% - 32px)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 16px;border-radius:14px;font-weight:650;font-size:15.5px}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 6px 18px rgba(196,112,58,.35)}
+.btn.soft{background:var(--chip);border:1px solid var(--stroke)}
+.btn.danger{color:var(--red);background:var(--chip);border:1px solid var(--stroke)}
+.btn.block{width:100%}
+.btns{display:flex;gap:10px;margin-top:12px}
+.btns .btn{flex:1}
+.fab{position:fixed;right:20px;bottom:calc(96px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:32px;font-weight:300;line-height:1;
+  box-shadow:0 10px 24px rgba(196,112,58,.45);z-index:20;display:grid;place-items:center}
+
+/* Tab bar */
+.tabbar{position:fixed;left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom));height:66px;border-radius:26px;
+  display:flex;justify-content:space-around;align-items:center;z-index:30}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--sub);padding:6px 8px;border-radius:16px;min-width:58px}
+.tabbar button svg{width:24px;height:24px}
+.tabbar button.on{color:var(--accent);background:var(--chip)}
+
+/* Charts */
+.chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--sub);margin-top:6px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.donut-wrap{display:flex;align-items:center;gap:14px}
+.donut-wrap svg{width:132px;height:132px;flex:none}
+.leg{flex:1;min-width:0;font-size:13.5px}
+.leg div{display:flex;align-items:center;gap:7px;padding:3px 0}
+.leg .n{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.leg i{width:9px;height:9px;border-radius:3px;flex:none}
+.stack{display:flex;height:12px;border-radius:99px;overflow:hidden;margin:10px 0 8px;background:var(--faint)}
+.stack span{height:100%}
+.legend.wrap{flex-wrap:wrap;gap:6px 12px}
+
+/* Recipes */
+.price-big{font-size:38px;font-weight:800;letter-spacing:-.03em;color:var(--accent)}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.tier{border-radius:14px;padding:9px 10px;background:var(--chip);border:1px solid var(--stroke)}
+.tier .l{font-size:11.5px;color:var(--sub);font-weight:600}
+.tier .v{font-weight:750;font-size:17px;margin-top:2px}
+.tier.hl{background:linear-gradient(135deg,rgba(196,112,58,.18),rgba(227,154,95,.18))}
+.note{font-size:13px;color:var(--sub);margin-top:8px;line-height:1.4}
+.warn{color:var(--red)}
+.kv{display:flex;justify-content:space-between;padding:6px 0;font-size:14.5px;border-bottom:1px solid var(--faint)}
+.kv:last-child{border-bottom:0}
+.kv b{font-variant-numeric:tabular-nums}
+
+/* Bottom sheet */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+.backdrop.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;border-radius:26px 26px 0 0;z-index:50;
+  transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;
+  background:var(--glass-strong);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
+  border-top:1px solid var(--stroke);box-shadow:0 -10px 40px rgba(0,0,0,.18)}
+.sheet{visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s}
+.sheet.on{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 8px;position:relative}
+.sheet-h::before{content:"";position:absolute;top:6px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:9px;background:var(--faint)}
+.sheet-h h2{font-size:17px;margin:10px 0 0;font-weight:700}
+.sheet-h button{margin-top:10px;font-weight:600;color:var(--accent);font-size:16px;padding:6px 4px}
+.sheet-h .save{font-weight:750}
+.sheet-b{overflow-y:auto;padding:6px 16px calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+
+/* Forms */
+.field{display:block;margin:0 0 12px}
+.field>span,.lbl{display:block;font-size:13px;font-weight:650;color:var(--sub);margin:0 0 6px 4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--input);border:1px solid var(--faint);
+  border-radius:13px;padding:12px 13px;outline:none;-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(196,112,58,.18)}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--sub) 50%),linear-gradient(135deg,var(--sub) 50%,transparent 50%);
+  background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
+textarea{min-height:64px;resize:vertical}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.r3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.switch-row{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:13px;background:var(--input);border:1px solid var(--faint);margin-bottom:12px}
+.switch{position:relative;width:51px;height:31px;flex:none}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch span{position:absolute;inset:0;border-radius:99px;background:rgba(120,120,128,.3);transition:.2s}
+.switch span::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:.2s}
+.switch input:checked+span{background:var(--green)}
+.switch input:checked+span::after{transform:translateX(20px)}
+.mini{border-radius:16px;padding:12px;margin:-4px 0 12px;background:var(--chip);border:1px solid var(--stroke)}
+.extra{display:grid;grid-template-columns:1fr 80px 36px;gap:8px;margin-bottom:8px;align-items:center}
+.x{width:36px;height:36px;border-radius:50%;background:var(--chip);color:var(--red);font-size:18px}
+.calc{border-radius:16px;padding:12px 14px;margin:4px 0 12px;background:linear-gradient(135deg,rgba(196,112,58,.12),rgba(142,108,207,.10));border:1px solid var(--stroke)}
+.hint{font-size:12.5px;color:var(--sub);margin:-6px 4px 12px}
+em.sug{font-style:normal;color:var(--accent);font-weight:600}
+
+.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-140%);transition:transform .3s;z-index:60;
+  padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;max-width:90vw;text-align:center}
+.toast{opacity:0}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.welcome{text-align:center;padding:26px 18px}
+.welcome .logo{font-size:54px}
+.welcome h2{margin:8px 0 6px;font-size:24px}
+.welcome p{color:var(--sub);margin:0 0 16px;line-height:1.45}
+</style>
+</head>
+<body>
+<div class="bg"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
+
+<header class="top">
+  <div>
+    <div class="kicker" id="kicker">Scent &amp; Soul</div>
+    <h1 id="title">Home</h1>
+  </div>
+  <button class="pill glass" id="syncPill" data-act="syncNow"><span class="dot" id="syncDot"></span><span id="syncTxt">Local</span></button>
+</header>
+
+<main id="view"></main>
+<button class="fab" id="fab" data-act="fab" aria-label="Add">+</button>
+
+<nav class="tabbar glass" id="tabbar">
+  <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button data-tab="buy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>Purchases</button>
+  <button data-tab="sell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12 12 20l-8-8V4h8z"/><circle cx="8" cy="8" r="1.5"/></svg>Sales</button>
+  <button data-tab="price"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2 3 4 4.5 4 7.5a4 4 0 0 1-8 0C8 8 10 6.5 12 3z"/><rect x="7" y="14" width="10" height="7" rx="1.5"/></svg>Pricing</button>
+  <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button>
+</nav>
+
+<div class="backdrop" id="backdrop" data-act="closeSheet"></div>
+<section class="sheet" id="sheet" aria-modal="true" role="dialog">
+  <div class="sheet-h"><button data-act="closeSheet">Cancel</button><h2 id="sheetTitle"></h2><button class="save" id="sheetSave" data-act="sheetSave">Save</button></div>
+  <div class="sheet-b" id="sheetBody"></div>
+</section>
+<div class="toast glass" id="toast"></div>
+
+<script>
+'use strict';
+/* ---------------- Starter data (your records as of Dec 1, 2026) ---------------- */
+const SEED = {
+  Categories: [
+    {id:'c_wax',  name:'Wax', type:'material', icon:'🕯️'},
+    {id:'c_cont', name:'Containers', type:'material', icon:'🫙'},
+    {id:'c_frag', name:'Fragrance', type:'material', icon:'🌸'},
+    {id:'c_wick', name:'Wicks & Wick Tools', type:'material', icon:'🧵'},
+    {id:'c_col',  name:'Colorants', type:'material', icon:'🎨'},
+    {id:'c_mold', name:'Molds', type:'overhead', icon:'🧁'},
+    {id:'c_eq',   name:'Equipment & Tools', type:'overhead', icon:'🛠️'},
+    {id:'c_pack', name:'Packaging & Labels', type:'material', icon:'🏷️'},
+    {id:'c_tax',  name:'Sales Tax', type:'tax', icon:'🧾'},
+    {id:'c_ship', name:'Shipping & Fees', type:'other', icon:'📦'},
+    {id:'c_mkt',  name:'Marketing', type:'other', icon:'📣'}
+  ],
+  Purchases: [
+    {id:'p_01',date:'2026-11-24',item:'Freedom Soy Wax – 10 lb',category:'Wax',vendor:'Amazon',qty:1,amount:39.95,notes:''},
+    {id:'p_02',date:'2026-11-24',item:'Freedom Soy Wax – 1 lb',category:'Wax',vendor:'Amazon',qty:1,amount:12.95,notes:''},
+    {id:'p_03',date:'2026-11-24',item:'Clear candle jars 12 oz with bamboo lids (8)',category:'Containers',vendor:'Amazon',qty:1,amount:23.79,notes:'Prime price'},
+    {id:'p_04',date:'2026-11-24',item:'Amber candle jars 10 oz with bamboo lids (12)',category:'Containers',vendor:'Amazon',qty:1,amount:24.00,notes:''},
+    {id:'p_05',date:'2026-11-24',item:'P&J Winter fragrance oil set (14 × 10 mL)',category:'Fragrance',vendor:'Amazon',qty:1,amount:30.56,notes:'Black Friday deal'},
+    {id:'p_06',date:'2026-11-24',item:'CandMak cotton wick kit, thick 6" (60)',category:'Wicks & Wick Tools',vendor:'Amazon',qty:1,amount:6.99,notes:''},
+    {id:'p_07',date:'2026-11-24',item:'Wooden wick holder bars, 7-hole (50)',category:'Wicks & Wick Tools',vendor:'Amazon',qty:1,amount:7.99,notes:''},
+    {id:'p_08',date:'2026-11-24',item:'FansArriche candle dye (10 colors)',category:'Colorants',vendor:'Amazon',qty:1,amount:9.99,notes:''},
+    {id:'p_09',date:'2026-11-24',item:'Heart silicone mold with dropper',category:'Molds',vendor:'Amazon',qty:1,amount:5.68,notes:''},
+    {id:'p_10',date:'2026-11-24',item:'Flower silicone molds (2)',category:'Molds',vendor:'Amazon',qty:1,amount:8.43,notes:''},
+    {id:'p_11',date:'2026-11-24',item:'Christmas silicone molds (2)',category:'Molds',vendor:'Amazon',qty:1,amount:6.58,notes:''},
+    {id:'p_12',date:'2026-11-24',item:'DINGPAI candle pouring pot',category:'Equipment & Tools',vendor:'Amazon',qty:1,amount:11.29,notes:''},
+    {id:'p_13',date:'2026-11-24',item:'NileHome whisk',category:'Equipment & Tools',vendor:'Amazon',qty:1,amount:6.99,notes:''},
+    {id:'p_14',date:'2026-11-24',item:'Piping bags 12" with tips (100)',category:'Equipment & Tools',vendor:'Amazon',qty:1,amount:9.99,notes:''},
+    {id:'p_15',date:'2026-11-24',item:'"Homemade with Love" kraft labels 2"',category:'Packaging & Labels',vendor:'Amazon',qty:1,amount:9.99,notes:''},
+    {id:'p_16',date:'2026-11-22',item:'Sales tax – order #114-3830558-7997014',category:'Sales Tax',vendor:'Amazon',qty:1,amount:6.74,notes:''},
+    {id:'p_17',date:'2026-11-24',item:'Sales tax – 8-item order',category:'Sales Tax',vendor:'Amazon',qty:1,amount:7.25,notes:''},
+    {id:'p_18',date:'2026-12-01',item:'Empty candle jars (6)',category:'Containers',vendor:'',qty:6,amount:10.93,notes:''}
+  ],
+  Sales: [
+    {id:'s_01',date:'2026-11-30',customer:'Rafe Zayed',product:'Candle',qty:2,unitPrice:10,channel:'In person',notes:''},
+    {id:'s_02',date:'2026-11-30',customer:'Shafaul Haque',product:'Candle',qty:1,unitPrice:18,channel:'In person',notes:''},
+    {id:'s_03',date:'2026-11-30',customer:'Mosran Fahim',product:'Candle',qty:1,unitPrice:0,channel:'Gift',notes:'Birthday gift'}
+  ],
+  Materials: [
+    {id:'m_wax10',name:'Soy wax (10 lb bag)',packPrice:39.95,packSize:4536,unit:'g',category:'Wax',notes:''},
+    {id:'m_wax1', name:'Soy wax (1 lb bag)',packPrice:12.95,packSize:454,unit:'g',category:'Wax',notes:''},
+    {id:'m_fo',   name:'Fragrance oil – P&J Winter set',packPrice:30.56,packSize:140,unit:'mL',category:'Fragrance',notes:'14 × 10 mL'},
+    {id:'m_dye',  name:'Candle dye (10 colors)',packPrice:9.99,packSize:2000,unit:'drop',category:'Colorants',notes:'Estimate: ~20 drops per mL'},
+    {id:'m_jar12',name:'Clear jar 12 oz with lid',packPrice:23.79,packSize:8,unit:'each',category:'Containers',notes:''},
+    {id:'m_jar10',name:'Amber jar 10 oz with lid',packPrice:24,packSize:12,unit:'each',category:'Containers',notes:''},
+    {id:'m_jar6', name:'Empty candle jar (6-pack)',packPrice:10.93,packSize:6,unit:'each',category:'Containers',notes:''},
+    {id:'m_wick', name:'Cotton wick, thick 6"',packPrice:6.99,packSize:60,unit:'each',category:'Wicks & Wick Tools',notes:''},
+    {id:'m_label',name:'Kraft label 2"',packPrice:9.99,packSize:500,unit:'each',category:'Packaging & Labels',notes:'Check roll count'}
+  ],
+  Recipes: [
+    {id:'r_12',name:'12 oz Clear Jar',waxId:'m_wax10',waxGrams:255,fragranceId:'m_fo',loadPct:8,dyeId:'m_dye',dyeDrops:10,
+      extras:[{materialId:'m_jar12',qty:1},{materialId:'m_wick',qty:1},{materialId:'m_label',qty:1}],laborMin:20,notes:'Wax fill is an estimate — weigh one pour'},
+    {id:'r_10',name:'10 oz Amber Jar',waxId:'m_wax10',waxGrams:215,fragranceId:'m_fo',loadPct:8,dyeId:'m_dye',dyeDrops:8,
+      extras:[{materialId:'m_jar10',qty:1},{materialId:'m_wick',qty:1},{materialId:'m_label',qty:1}],laborMin:20,notes:'Wax fill is an estimate — weigh one pour'}
+  ],
+  Settings: [
+    {key:'laborRate',value:15},{key:'marginPct',value:15},{key:'feesPct',value:0},
+    {key:'overheadSpread',value:100},{key:'taxRate',value:''},
+    {key:'channels',value:'In person, Instagram, Facebook, Etsy, Website'}
+  ]
+};
+const TABLES = ['Purchases','Sales','Categories','Materials','Recipes','Settings'];
+const DEFAULTS = {laborRate:15, marginPct:15, feesPct:0, overheadSpread:100, taxRate:'', channels:'In person, Instagram, Facebook, Etsy, Website'};
+const TYPES = {material:'Ingredient / supply', overhead:'Reusable tool (spread over candles)', tax:'Tax', other:'Other expense'};
+const PALETTE = ['#c4703a','#8e6ccf','#36a6a0','#e2a73a','#d65a7a','#5b8def','#79b35f','#a1887f','#9a9aa0','#ef8a5a','#6d6d72','#c9a227','#4f9dd9'];
+const ICONS = ['🕯️','🫙','🌸','🧵','🎨','🧁','🛠️','🏷️','🧾','📦','📣','🎁','🧴','🌿','🍯','🧪','💡','🚚'];
+
+/* ---------------- Helpers ---------------- */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => { const n = parseFloat(String(v ?? '').replace(/[$,]/g, '')); return isFinite(n) ? n : 0; };
+const money = n => (n < 0 ? '−' : '') + '$' + Math.abs(n || 0).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+const money0 = n => (n < 0 ? '−' : '') + '$' + Math.abs(n || 0).toLocaleString('en-US', {maximumFractionDigits:0});
+const money4 = n => Math.abs(n) < 1 && n !== 0 ? '$' + n.toFixed(n < 0.1 ? 4 : 3) : money(n);
+const pct = n => (Math.round(n * 10) / 10) + '%';
+const uid = p => p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const clone = o => JSON.parse(JSON.stringify(o));
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const toDate = s => { const [y, m, d] = String(s || '').slice(0, 10).split('-').map(Number); return new Date(y || 1970, (m || 1) - 1, d || 1); };
+const fmtDate = s => s ? toDate(s).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : '';
+const monthKey = s => String(s || '').slice(0, 7);
+const monthName = k => { const [y, m] = k.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('en-US', {month:'long', year:'numeric'}); };
+const sum = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
+const LS = {cfg:'ss_cfg', data:'ss_data', queue:'ss_queue'};
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+/* ---------------- State ---------------- */
+let cfg = load(LS.cfg, {apiUrl:'', key:''});
+let db = normalize(load(LS.data, null) || clone(SEED));
+let queue = load(LS.queue, []);
+let tab = 'home', q = '', catFilter = '';
+let syncing = false, syncAgain = false;
+store(LS.data, db);
+
+function normalize(d) {
+  d = d || {};
+  const out = {};
+  TABLES.forEach(t => out[t] = Array.isArray(d[t]) ? d[t] : []);
+  const N = (o, keys) => keys.forEach(k => { if (k in o) o[k] = o[k] === '' || o[k] === null ? (k === 'qty' ? 1 : 0) : num(o[k]); });
+  out.Purchases.forEach(r => { N(r, ['qty','amount']); r.date = String(r.date || '').slice(0, 10); r.id = String(r.id); });
+  out.Sales.forEach(r => { N(r, ['qty','unitPrice']); r.date = String(r.date || '').slice(0, 10); r.id = String(r.id); });
+  out.Materials.forEach(r => { N(r, ['packPrice','packSize']); r.id = String(r.id); });
+  out.Recipes.forEach(r => {
+    N(r, ['waxGrams','loadPct','dyeDrops','laborMin']); r.id = String(r.id);
+    if (typeof r.extras === 'string') { try { r.extras = JSON.parse(r.extras || '[]'); } catch (e) { r.extras = []; } }
+    if (!Array.isArray(r.extras)) r.extras = [];
+  });
+  out.Categories.forEach(r => r.id = String(r.id));
+  return out;
+}
+
+function S() {
+  const o = {...DEFAULTS};
+  db.Settings.forEach(r => { if (r.key in o && r.value !== '' && r.value !== null && r.value !== undefined) o[r.key] = r.value; });
+  ['laborRate','marginPct','feesPct','overheadSpread'].forEach(k => o[k] = num(o[k]));
+  return o;
+}
+const cat = name => db.Categories.find(c => c.name === name);
+const catIcon = name => (cat(name) || {}).icon || '🧾';
+const catColor = name => { const i = db.Categories.findIndex(c => c.name === name); return PALETTE[(i < 0 ? db.Categories.length : i) % PALETTE.length]; };
+const mat = id => db.Materials.find(m => m.id === id);
+
+/* ---------------- Sync with Google Sheets ---------------- */
+function setSync(state, msg) {
+  const dot = $('#syncDot'), txt = $('#syncTxt');
+  dot.className = 'dot' + (state === 'ok' ? ' ok' : state === 'busy' ? ' busy' : state === 'err' ? ' err' : '');
+  txt.textContent = state === 'ok' ? 'Synced' : state === 'busy' ? 'Syncing' : state === 'err' ? (queue.length ? queue.length + ' to sync' : 'Offline') : 'On phone';
+  if (msg) $('#syncPill').title = msg;
+}
+async function apiGetAll(url, key) {
+  const r = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=all&key=' + encodeURIComponent(key) + '&t=' + Date.now());
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Request failed');
+  return j.data;
+}
+async function apiBatch(ops) {
+  const r = await fetch(cfg.apiUrl, {method:'POST', body: JSON.stringify({key: cfg.key, action:'batch', ops})});
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Request failed');
+  return j.data;
+}
+async function sync(manual) {
+  if (!cfg.apiUrl) { setSync('local'); if (manual) toast('Not connected — open More → Google Sheet'); return; }
+  if (syncing) { syncAgain = true; return; }
+  syncing = true; setSync('busy');
+  try {
+    let data;
+    if (queue.length) {
+      const ops = queue.slice(0, 150);
+      data = await apiBatch(ops);
+      queue = queue.slice(ops.length); store(LS.queue, queue);
+    } else data = await apiGetAll(cfg.apiUrl, cfg.key);
+    db = normalize(data);
+    queue.forEach(applyLocal);
+    store(LS.data, db);
+    setSync(queue.length ? 'busy' : 'ok');
+    if (queue.length) syncAgain = true;
+    if (!$('#sheet').classList.contains('on')) render();
+    if (manual && !queue.length) toast('Up to date');
+  } catch (e) {
+    setSync('err', e.message);
+    if (manual) toast('Could not sync: ' + e.message);
+  } finally {
+    syncing = false;
+    if (syncAgain) { syncAgain = false; setTimeout(sync, 300); }
+  }
+}
+function applyLocal(op) {
+  const list = db[op.table]; if (!list) return;
+  const k = op.table === 'Settings' ? 'key' : 'id';
+  const i = list.findIndex(r => String(r[k]) === String(op.type === 'delete' ? op.id : op.row[k]));
+  if (op.type === 'upsert') { if (i >= 0) list[i] = op.row; else list.push(op.row); }
+  else if (i >= 0) list.splice(i, 1);
+}
+function commit(ops) {
+  ops.forEach(applyLocal);
+  db = normalize(db);
+  store(LS.data, db);
+  if (cfg.apiUrl) { queue.push(...clone(ops)); store(LS.queue, queue); sync(); }
+  render();
+}
+const up = (table, row) => ({type:'upsert', table, row});
+const del = (table, id) => ({type:'delete', table, id});
+const allOps = d => TABLES.flatMap(t => d[t].map(r => up(t, r)));
+
+/* ---------------- Calculations ---------------- */
+function taxInfo() {
+  const isTax = p => (cat(p.category) || {}).type === 'tax';
+  const taxPaid = sum(db.Purchases.filter(isTax), p => p.amount);
+  const base = sum(db.Purchases.filter(p => !isTax(p) && (cat(p.category) || {}).type !== 'other'), p => p.amount);
+  const auto = base ? taxPaid / base : 0;
+  const s = S();
+  const manual = s.taxRate !== '' && s.taxRate !== null && s.taxRate !== undefined;
+  return {auto, rate: manual ? num(s.taxRate) / 100 : auto, manual};
+}
+function unitCost(id) {
+  const m = mat(id);
+  if (!m || !m.packSize) return 0;
+  return m.packPrice / m.packSize * (1 + taxInfo().rate);
+}
+function overheadInfo() {
+  const items = db.Purchases.filter(p => (cat(p.category) || {}).type === 'overhead');
+  const total = sum(items, p => p.amount) * (1 + taxInfo().rate);
+  const spread = Math.max(1, S().overheadSpread);
+  return {total, perCandle: total / spread, spread, count: items.length};
+}
+function recipeCost(r) {
+  const s = S();
+  const foQty = r.waxGrams * r.loadPct / 100;
+  const parts = {
+    Wax: r.waxGrams * unitCost(r.waxId),
+    Fragrance: foQty * unitCost(r.fragranceId),
+    Color: r.dyeDrops * unitCost(r.dyeId),
+    'Jar & supplies': sum(r.extras || [], x => num(x.qty) * unitCost(x.materialId))
+  };
+  const materials = sum(Object.values(parts), v => v);
+  const labor = r.laborMin / 60 * s.laborRate;
+  const overhead = overheadInfo().perCandle;
+  const total = materials + labor + overhead;
+  const fees = s.feesPct / 100, margin = s.marginPct / 100;
+  const suggested = total / Math.max(0.05, 1 - fees - margin);
+  const breakEven = total / Math.max(0.05, 1 - fees);
+  const premium = Math.max(materials * 3, breakEven);
+  const sales = db.Sales.filter(x => x.unitPrice > 0 && x.product.trim().toLowerCase() === r.name.trim().toLowerCase());
+  const sold = sum(sales, x => x.qty);
+  const avgSold = sold ? sum(sales, x => x.qty * x.unitPrice) / sold : 0;
+  return {parts, materials, labor, overhead, total, suggested, breakEven, premium, foQty, avgSold, sold,
+    nice: Math.ceil(suggested), profitAtNice: Math.ceil(suggested) * (1 - fees) - total};
+}
+function kpis() {
+  const revenue = sum(db.Sales, s => s.qty * s.unitPrice);
+  const expenses = sum(db.Purchases, p => p.amount);
+  const sold = sum(db.Sales.filter(s => s.unitPrice > 0), s => s.qty);
+  const gifted = sum(db.Sales.filter(s => !(s.unitPrice > 0)), s => s.qty);
+  const avgPrice = sold ? revenue / sold : 0;
+  const mk = monthKey(today());
+  const monthSpent = sum(db.Purchases.filter(p => monthKey(p.date) === mk), p => p.amount);
+  const monthRev = sum(db.Sales.filter(s => monthKey(s.date) === mk), s => s.qty * s.unitPrice);
+  const profit = revenue - expenses;
+  let beMsg = '';
+  if (profit < 0) {
+    const ref = avgPrice || (db.Recipes[0] ? recipeCost(db.Recipes[0]).nice : 0);
+    if (ref > 0) beMsg = `About ${Math.ceil(-profit / ref)} more sales at ${money(ref)} to earn back what you've spent`;
+  } else if (revenue > 0) beMsg = 'You have earned back everything spent so far 🎉';
+  return {revenue, expenses, profit, sold, gifted, avgPrice, monthSpent, monthRev,
+    recovered: expenses ? Math.min(100, revenue / expenses * 100) : 0, beMsg};
+}
+function suggestCategory(text) {
+  const t = String(text || '').toLowerCase().trim();
+  if (t.length < 3) return '';
+  const words = t.split(/[^a-z0-9]+/).filter(w => w.length > 3);
+  let best = '', bestScore = 0;
+  db.Purchases.forEach(p => {
+    const pw = p.item.toLowerCase().split(/[^a-z0-9]+/);
+    const score = words.filter(w => pw.includes(w)).length;
+    if (score > bestScore && cat(p.category)) { best = p.category; bestScore = score; }
+  });
+  if (bestScore >= 2) return best;
+  const rules = [
+    [/sales tax|\btax\b/, 'Sales Tax'], [/shipping|postage|delivery fee|\bfees?\b/, 'Shipping & Fees'],
+    [/wax|soy|paraffin|beeswax|coconut/, 'Wax'], [/fragrance|scent|essential oil|\boils?\b/, 'Fragrance'],
+    [/wick/, 'Wicks & Wick Tools'], [/\bdyes?\b|colou?r|pigment|mica/, 'Colorants'], [/mold|mould/, 'Molds'],
+    [/\bjars?\b|\btins?\b|vessel|container|tumbler|\blids?\b/, 'Containers'],
+    [/piping|pour(ing)? pot|pitcher|thermometer|scale|whisk|heat gun|melter|spoon|\btools?\b|double boiler/, 'Equipment & Tools'],
+    [/label|sticker|\bbox(es)?\b|\bbags?\b|tissue|ribbon|\btags?\b|packag|shrink/, 'Packaging & Labels'],
+    [/\bads?\b|promo|flyer|business card|booth|market|instagram|facebook/, 'Marketing']
+  ];
+  let pos = Infinity, hit = '';
+  rules.forEach(([re, c]) => { const m = t.match(re); if (m && m.index < pos && cat(c)) { pos = m.index; hit = c; } });
+  return hit || (bestScore ? best : '');
+}
+
+/* ---------------- Charts ---------------- */
+function barChart() {
+  const now = new Date(), months = [];
+  for (let i = 5; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push(d.getFullYear() + '-' + pad(d.getMonth() + 1)); }
+  const rows = months.map(k => ({k, rev: sum(db.Sales.filter(s => monthKey(s.date) === k), s => s.qty * s.unitPrice),
+    exp: sum(db.Purchases.filter(p => monthKey(p.date) === k), p => p.amount)}));
+  const max = Math.max(1, ...rows.map(r => Math.max(r.rev, r.exp)));
+  const W = 330, H = 160, top = 14, bottom = 26, gw = W / 6, bw = 15, ch = H - top - bottom;
+  let g = '';
+  rows.forEach((r, i) => {
+    const x = i * gw + gw / 2;
+    const hr = r.rev / max * ch, he = r.exp / max * ch;
+    g += `<rect x="${x - bw - 2}" y="${top + ch - hr}" width="${bw}" height="${Math.max(hr, 1.5)}" rx="4" fill="var(--green)" opacity=".85"/>`;
+    g += `<rect x="${x + 2}" y="${top + ch - he}" width="${bw}" height="${Math.max(he, 1.5)}" rx="4" fill="var(--accent)" opacity=".85"/>`;
+    const lbl = toDate(r.k + '-01').toLocaleDateString('en-US', {month:'short'});
+    g += `<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--sub)">${lbl}</text>`;
+  });
+  g += `<line x1="0" x2="${W}" y1="${top + ch + .5}" y2="${top + ch + .5}" stroke="var(--faint)"/>`;
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}">${g}</svg></div>
+    <div class="legend"><span><i style="background:var(--green)"></i>Revenue</span><span><i style="background:var(--accent)"></i>Spent</span></div>`;
+}
+function donut() {
+  const by = {};
+  db.Purchases.forEach(p => by[p.category] = (by[p.category] || 0) + p.amount);
+  const rows = Object.entries(by).sort((a, b) => b[1] - a[1]);
+  const total = sum(rows, r => r[1]);
+  if (!total) return '<div class="empty">No purchases yet</div>';
+  const R = 52, C = 2 * Math.PI * R;
+  let off = 0, arcs = '';
+  rows.forEach(([n, v]) => {
+    const len = v / total * C;
+    arcs += `<circle r="${R}" cx="66" cy="66" fill="none" stroke="${catColor(n)}" stroke-width="20" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 66 66)"/>`;
+    off += len;
+  });
+  const leg = rows.slice(0, 7).map(([n, v]) => `<div><i style="background:${catColor(n)}"></i><span class="n">${esc(catIcon(n))} ${esc(n)}</span><b>${money0(v)}</b></div>`).join('')
+    + (rows.length > 7 ? `<div class="sub small">+${rows.length - 7} more</div>` : '');
+  return `<div class="donut-wrap"><svg viewBox="0 0 132 132">${arcs}
+    <text x="66" y="62" text-anchor="middle" font-size="11" fill="var(--sub)">Total</text>
+    <text x="66" y="80" text-anchor="middle" font-size="17" font-weight="700" fill="var(--text)">${money0(total)}</text></svg>
+    <div class="leg">${leg}</div></div>`;
+}
+
+/* ---------------- Views ---------------- */
+const TITLES = {home:'Home', buy:'Purchases', sell:'Sales', price:'Pricing', more:'More'};
+function render() {
+  $('#title').textContent = TITLES[tab];
+  $$('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $('#fab').style.display = ['buy', 'sell', 'price', 'home'].includes(tab) ? 'grid' : 'none';
+  const v = {home: viewHome, buy: viewBuy, sell: viewSell, price: viewPrice, more: viewMore}[tab]();
+  $('#view').innerHTML = v;
+}
+function connectBanner() {
+  if (cfg.apiUrl) return '';
+  return `<div class="card glass banner"><div class="ic">☁️</div><div class="t"><b>Saved on this phone only.</b><div class="sub small">Connect your Google Sheet to back up and sync.</div></div><button class="btn soft" data-act="openConnection">Connect</button></div>`;
+}
+function viewHome() {
+  const k = kpis();
+  const recent = [...db.Purchases.map(p => ({d:p.date, t:'buy', id:p.id, title:p.item, sub:p.category, amt:-p.amount, ic:catIcon(p.category)})),
+    ...db.Sales.map(s => ({d:s.date, t:'sell', id:s.id, title:(s.customer || 'Sale') + ' · ' + s.product, sub:s.qty + ' × ' + money(s.unitPrice), amt:s.qty * s.unitPrice, ic:s.unitPrice > 0 ? '🕯️' : '🎁'}))]
+    .sort((a, b) => b.d.localeCompare(a.d)).slice(0, 6);
+  return `${connectBanner()}
+  <div class="card glass hero ${k.profit >= 0 ? 'pos' : 'neg'}">
+    <div class="label">${k.profit >= 0 ? 'Profit so far' : 'Net loss so far'}</div>
+    <div class="big">${money(k.profit)}</div>
+    <div class="sub">${money(k.revenue)} earned · ${money(k.expenses)} spent</div>
+    <div class="progress"><span style="width:${k.recovered}%"></span></div>
+    <div class="sub small">${Math.round(k.recovered)}% of spending earned back${k.beMsg ? '. ' + esc(k.beMsg) : ''}</div>
+  </div>
+  <div class="grid2">
+    <div class="card glass kpi"><div class="l">Candles sold</div><div class="v">${k.sold}</div><div class="sub small">${k.gifted} gifted</div></div>
+    <div class="card glass kpi"><div class="l">Avg price</div><div class="v">${k.sold ? money(k.avgPrice) : '—'}</div><div class="sub small">per candle sold</div></div>
+    <div class="card glass kpi"><div class="l">Earned this month</div><div class="v">${money0(k.monthRev)}</div></div>
+    <div class="card glass kpi"><div class="l">Spent this month</div><div class="v">${money0(k.monthSpent)}</div></div>
+  </div>
+  <div class="card glass"><div class="card-title">Last 6 months</div>${barChart()}</div>
+  <div class="card glass"><div class="card-title">Where the money went</div>${donut()}</div>
+  <div class="card glass list"><div class="card-title">Recent</div>
+    ${recent.length ? recent.map(r => `<div class="row" data-act="${r.t === 'buy' ? 'editPurchase' : 'editSale'}" data-id="${esc(r.id)}">
+      <div class="ic">${esc(r.ic)}</div><div class="grow"><div class="ttl">${esc(r.title)}</div><div class="sub small">${fmtDate(r.d)} · ${esc(r.sub)}</div></div>
+      <div class="amt ${r.amt > 0 ? 'pos' : ''}">${r.amt > 0 ? '+' : ''}${money(r.amt)}</div></div>`).join('') : '<div class="empty">Nothing yet</div>'}
+  </div>`;
+}
+function buyList() {
+  const ql = q.toLowerCase();
+  const items = db.Purchases.filter(p => (!catFilter || p.category === catFilter) &&
+    (!ql || (p.item + ' ' + p.vendor + ' ' + p.category + ' ' + p.notes).toLowerCase().includes(ql)))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+  const groups = {};
+  items.forEach(p => (groups[monthKey(p.date)] = groups[monthKey(p.date)] || []).push(p));
+  return `<div class="card glass"><div class="kv"><span>Total${catFilter || q ? ' (filtered)' : ''}</span><b>${money(sum(items, p => p.amount))}</b></div>
+    <div class="kv"><span>Purchases</span><b>${items.length}</b></div></div>
+  <div class="card glass list">
+    ${Object.keys(groups).length ? Object.entries(groups).map(([k, arr]) => `<div class="month"><span>${monthName(k)}</span><span>${money(sum(arr, p => p.amount))}</span></div>` +
+      arr.map(p => `<div class="row" data-act="editPurchase" data-id="${esc(p.id)}"><div class="ic">${esc(catIcon(p.category))}</div>
+        <div class="grow"><div class="ttl">${esc(p.item)}</div><div class="sub small">${fmtDate(p.date)} · ${esc(p.category)}${p.vendor ? ' · ' + esc(p.vendor) : ''}${p.qty > 1 ? ' · qty ' + p.qty : ''}</div></div>
+        <div class="amt">${money(p.amount)}</div></div>`).join('')).join('') : '<div class="empty">No purchases match</div>'}
+  </div>`;
+}
+function viewBuy() {
+  const used = [...new Set(db.Purchases.map(p => p.category))];
+  return `${connectBanner()}
+  <input class="search glass" type="search" placeholder="Search purchases" value="${esc(q)}" data-input="search">
+  <div class="chips"><button class="chip ${!catFilter ? 'on' : ''}" data-act="filterCat" data-c="">All</button>
+    ${used.map(c => `<button class="chip ${catFilter === c ? 'on' : ''}" data-act="filterCat" data-c="${esc(c)}">${esc(catIcon(c))} ${esc(c)}</button>`).join('')}</div>
+  <div id="buyList">${buyList()}</div>`;
+}
+function viewSell() {
+  const items = [...db.Sales].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+  const k = kpis();
+  const groups = {};
+  items.forEach(s => (groups[monthKey(s.date)] = groups[monthKey(s.date)] || []).push(s));
+  return `${connectBanner()}
+  <div class="grid2">
+    <div class="card glass kpi"><div class="l">Revenue</div><div class="v">${money(k.revenue)}</div></div>
+    <div class="card glass kpi"><div class="l">Candles</div><div class="v">${k.sold}</div><div class="sub small">sold · ${k.gifted} gifted</div></div>
+  </div>
+  <div class="card glass list">
+    ${items.length ? Object.entries(groups).map(([m, arr]) => `<div class="month"><span>${monthName(m)}</span><span>${money(sum(arr, s => s.qty * s.unitPrice))}</span></div>` +
+      arr.map(s => `<div class="row" data-act="editSale" data-id="${esc(s.id)}"><div class="ic">${s.unitPrice > 0 ? '🕯️' : '🎁'}</div>
+        <div class="grow"><div class="ttl">${esc(s.customer || 'Customer')}</div><div class="sub small">${fmtDate(s.date)} · ${esc(s.product)} · ${s.qty} × ${money(s.unitPrice)}${s.channel ? ' · ' + esc(s.channel) : ''}</div></div>
+        <div class="amt ${s.unitPrice > 0 ? 'pos' : ''}">${s.unitPrice > 0 ? '+' + money(s.qty * s.unitPrice) : 'Gift'}</div></div>`).join('')).join('') : '<div class="empty">No sales yet — tap + to record one</div>'}
+  </div>`;
+}
+function costStack(c) {
+  const parts = [...Object.entries(c.parts), ['Labor', c.labor], ['Overhead', c.overhead]].filter(p => p[1] > 0.001);
+  const cols = {Wax:'#e2a73a', Fragrance:'#8e6ccf', Color:'#d65a7a', 'Jar & supplies':'#36a6a0', Labor:'#5b8def', Overhead:'#9a9aa0'};
+  return `<div class="stack">${parts.map(([n, v]) => `<span style="width:${v / c.total * 100}%;background:${cols[n]}"></span>`).join('')}</div>
+    <div class="legend wrap">${parts.map(([n, v]) => `<span><i style="background:${cols[n]}"></i>${n} ${money(v)}</span>`).join('')}</div>`;
+}
+function viewPrice() {
+  const s = S(), t = taxInfo(), o = overheadInfo();
+  return `<div class="card glass">
+    <div class="card-title">Your pricing rules <a data-act="openSettings">Edit</a></div>
+    <div class="kv"><span>Profit margin</span><b>${pct(s.marginPct)}</b></div>
+    <div class="kv"><span>Your time</span><b>${money(s.laborRate)}/hr</b></div>
+    <div class="kv"><span>Selling fees</span><b>${pct(s.feesPct)}</b></div>
+    <div class="kv"><span>Tools & molds per candle</span><b>${money(o.perCandle)}</b></div>
+    <div class="kv"><span>Tax on supplies${t.manual ? '' : ' (from your receipts)'}</span><b>${pct(t.rate * 100)}</b></div>
+    <div class="note">Tools & molds (${money(o.total)}) are spread over your first ${o.spread} candles. Costs come from your Materials list.</div>
+  </div>
+  ${db.Recipes.length ? db.Recipes.map(r => {
+    const c = recipeCost(r);
+    const low = c.avgSold && c.avgSold < c.breakEven;
+    return `<div class="card glass">
+      <div class="card-title">${esc(r.name)} <a data-act="editRecipe" data-id="${esc(r.id)}">Edit</a></div>
+      <div class="sub">Suggested retail</div>
+      <div class="price-big">${money(c.nice)}</div>
+      <div class="sub small">Costs ${money(c.total)} to make · ${money(c.profitAtNice)} profit each</div>
+      <div class="tiers">
+        <div class="tier"><div class="l">Break-even</div><div class="v">${money(c.breakEven)}</div></div>
+        <div class="tier hl"><div class="l">At ${pct(s.marginPct)} margin</div><div class="v">${money(c.suggested)}</div></div>
+        <div class="tier"><div class="l">3× materials</div><div class="v">${money(c.premium)}</div></div>
+      </div>
+      ${costStack(c)}
+      <div class="note">Pour: ${Math.round(r.waxGrams)} g wax (${(r.waxGrams / 28.3495).toFixed(1)} oz) + ${c.foQty.toFixed(1)} g fragrance (${(c.foQty / 28.3495).toFixed(2)} oz) at ${pct(r.loadPct)}${r.dyeDrops ? ' + ' + r.dyeDrops + ' drops dye' : ''}</div>
+      ${c.sold ? `<div class="note ${low ? 'warn' : ''}">You've sold ${c.sold} at an average of ${money(c.avgSold)}${low ? ', which is below break-even' : ''}.</div>` : ''}
+      <div class="btns"><button class="btn soft" data-act="sellRecipe" data-id="${esc(r.id)}">Record a sale</button></div>
+    </div>`;
+  }).join('') : '<div class="card glass empty">Add a recipe to get a suggested price</div>'}`;
+}
+function viewMore() {
+  const t = taxInfo();
+  return `<div class="card glass list">
+    <div class="card-title">Google Sheet</div>
+    <div class="row" data-act="openConnection"><div class="ic">☁️</div><div class="grow"><div class="ttl">${cfg.apiUrl ? 'Connected' : 'Not connected'}</div>
+      <div class="sub small">${cfg.apiUrl ? (queue.length ? queue.length + ' change(s) waiting to sync' : 'Everything is backed up') : 'Data is saved on this phone only'}</div></div><span class="link">›</span></div>
+  </div>
+  <div class="card glass list">
+    <div class="card-title">Categories <a data-act="newCategory">+ Add</a></div>
+    ${db.Categories.map(c => `<div class="row" data-act="editCategory" data-id="${esc(c.id)}"><div class="ic">${esc(c.icon || '•')}</div>
+      <div class="grow"><div class="ttl">${esc(c.name)}</div><div class="sub small">${esc(TYPES[c.type] || c.type)} · ${db.Purchases.filter(p => p.category === c.name).length} purchases</div></div><span class="link">›</span></div>`).join('')}
+  </div>
+  <div class="card glass list">
+    <div class="card-title">Materials for pricing <a data-act="newMaterial">+ Add</a></div>
+    ${db.Materials.map(m => `<div class="row" data-act="editMaterial" data-id="${esc(m.id)}"><div class="ic">${esc(catIcon(m.category))}</div>
+      <div class="grow"><div class="ttl">${esc(m.name)}</div><div class="sub small">${money(m.packPrice)} for ${m.packSize.toLocaleString()} ${esc(m.unit)}</div></div>
+      <div class="amt small">${money4(unitCost(m.id))}<span class="sub">/${esc(m.unit)}</span></div></div>`).join('') || '<div class="empty">No materials yet</div>'}
+  </div>
+  <div class="card glass list">
+    <div class="card-title">Recipes <a data-act="newRecipe">+ Add</a></div>
+    ${db.Recipes.map(r => `<div class="row" data-act="editRecipe" data-id="${esc(r.id)}"><div class="ic">🕯️</div><div class="grow"><div class="ttl">${esc(r.name)}</div>
+      <div class="sub small">Suggested ${money(recipeCost(r).nice)}</div></div><span class="link">›</span></div>`).join('') || '<div class="empty">No recipes yet</div>'}
+  </div>
+  <div class="card glass list">
+    <div class="card-title">Settings</div>
+    <div class="row" data-act="openSettings"><div class="ic">⚙️</div><div class="grow"><div class="ttl">Pricing rules</div><div class="sub small">Margin, labor, fees, overhead, tax (${pct(t.rate * 100)})</div></div><span class="link">›</span></div>
+    <div class="row" data-act="exportCsv"><div class="ic">⬇️</div><div class="grow"><div class="ttl">Export CSV</div><div class="sub small">Purchases and sales for a spreadsheet</div></div><span class="link">›</span></div>
+  </div>
+  <div class="empty small">Scent &amp; Soul · your data lives in your own Google Sheet</div>`;
+}
+
+/* ---------------- Bottom sheet ---------------- */
+let sheetSave = null;
+function openSheet(title, body, onSave, saveLabel = 'Save') {
+  $('#sheetTitle').textContent = title;
+  $('#sheetBody').innerHTML = body;
+  $('#sheetSave').textContent = saveLabel;
+  $('#sheetSave').style.visibility = onSave ? 'visible' : 'hidden';
+  sheetSave = onSave;
+  $('#sheet').classList.add('on'); $('#backdrop').classList.add('on');
+  $('#sheetBody').scrollTop = 0;
+}
+function closeSheet() { $('#sheet').classList.remove('on'); $('#backdrop').classList.remove('on'); sheetSave = null; render(); }
+function formData() { const o = {}; $$('#sheetBody [name]').forEach(el => o[el.name] = el.type === 'checkbox' ? el.checked : el.value.trim()); return o; }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2400); }
+const opt = (v, label, sel) => `<option value="${esc(v)}" ${String(v) === String(sel) ? 'selected' : ''}>${esc(label)}</option>`;
+const datalist = (id, vals) => `<datalist id="${id}">${[...new Set(vals.filter(Boolean))].map(v => `<option value="${esc(v)}">`).join('')}</datalist>`;
+
+/* Purchase form */
+function catChips(selected) {
+  return db.Categories.map(c => `<button type="button" class="chip ${c.name === selected ? 'on' : ''}" data-act="pickCat" data-c="${esc(c.name)}">${esc(c.icon)} ${esc(c.name)}</button>`).join('')
+    + `<button type="button" class="chip add" data-act="toggleNewCat">+ New</button>`;
+}
+function newCatMini() {
+  return `<div class="mini" id="newCat" hidden>
+    <div class="r2"><label class="field"><span>Name</span><input id="ncName" placeholder="e.g. Wax Melts"></label>
+    <label class="field"><span>Icon</span><input id="ncIcon" placeholder="🧴" maxlength="4"></label></div>
+    <label class="field"><span>Type</span><select id="ncType">${Object.entries(TYPES).map(([k, v]) => opt(k, v, 'material')).join('')}</select></label>
+    <button type="button" class="btn primary block" data-act="addCatInline">Add category</button></div>`;
+}
+function purchaseForm(p) {
+  const isNew = !p;
+  p = p || {id:'', date:today(), item:'', category:'', vendor:'', qty:1, amount:'', notes:''};
+  openSheet(isNew ? 'New purchase' : 'Edit purchase', `
+    <label class="field"><span>What did you buy?</span><input name="item" value="${esc(p.item)}" placeholder="e.g. Soy wax 10 lb" autocomplete="off" data-input="itemSuggest"></label>
+    <div class="r2"><label class="field"><span>Amount paid ($)</span><input name="amount" inputmode="decimal" value="${p.amount === '' ? '' : esc(p.amount)}" placeholder="0.00"></label>
+    <label class="field"><span>Quantity</span><input name="qty" inputmode="decimal" value="${esc(p.qty)}"></label></div>
+    <div class="field"><span class="lbl">Category <em class="sug" id="catHint"></em></span><div class="chips wrap" id="catChips">${catChips(p.category)}</div></div>
+    ${newCatMini()}
+    <input type="hidden" name="category" value="${esc(p.category)}">
+    <div class="r2"><label class="field"><span>Date</span><input type="date" name="date" value="${esc(p.date)}"></label>
+    <label class="field"><span>Store</span><input name="vendor" value="${esc(p.vendor)}" list="vendors" placeholder="Amazon"></label></div>
+    ${datalist('vendors', db.Purchases.map(x => x.vendor))}
+    <label class="field"><span>Notes</span><textarea name="notes" placeholder="Optional">${esc(p.notes)}</textarea></label>
+    ${isNew ? `<div class="switch-row"><div><b>Use for candle pricing</b><div class="sub small">Adds it to Materials so recipes use this cost</div></div>
+      <label class="switch"><input type="checkbox" name="asMaterial" data-input="toggleMat"><span></span></label></div>
+      <div id="matFields" hidden><div class="r2"><label class="field"><span>Pack contains</span><input name="packSize" inputmode="decimal" placeholder="e.g. 10"></label>
+      <label class="field"><span>Unit</span><select name="packUnit">${['each','lb','oz','g','kg','fl oz','mL','drop'].map(u => opt(u, u, 'each')).join('')}</select></label></div>
+      <div class="hint">lb, oz and kg are converted to grams; fl oz to mL.</div></div>` : ''}
+    ${isNew ? '' : `<button type="button" class="btn danger block" data-act="deletePurchase" data-id="${esc(p.id)}">Delete purchase</button>`}
+  `, () => {
+    const f = formData();
+    if (!f.item) return toast('Add what you bought');
+    if (!(num(f.amount) > 0)) return toast('Enter the amount paid');
+    if (!f.category) return toast('Pick a category');
+    const row = {id: p.id || uid('p'), date: f.date || today(), item: f.item, category: f.category, vendor: f.vendor, qty: num(f.qty) || 1, amount: Math.round(num(f.amount) * 100) / 100, notes: f.notes};
+    const ops = [up('Purchases', row)];
+    if (f.asMaterial && num(f.packSize) > 0) {
+      const conv = {lb:['g', 453.592], oz:['g', 28.3495], kg:['g', 1000], 'fl oz':['mL', 29.5735]}[f.packUnit] || [f.packUnit, 1];
+      ops.push(up('Materials', {id: uid('m'), name: f.item, packPrice: row.amount, packSize: Math.round(num(f.packSize) * conv[1] * 100) / 100, unit: conv[0], category: f.category, notes: 'From purchase on ' + row.date}));
+    }
+    commit(ops); closeSheet(); toast(isNew ? 'Purchase added' : 'Saved');
+  });
+  if (isNew && !p.category) setTimeout(() => $('[name=item]').focus(), 350);
+}
+function saleForm(s, recipeId) {
+  const isNew = !s;
+  const sett = S();
+  const r0 = recipeId ? db.Recipes.find(r => r.id === recipeId) : null;
+  s = s || {id:'', date:today(), customer:'', product: r0 ? r0.name : '', qty:1, unitPrice: r0 ? recipeCost(r0).nice : '', channel:'', notes:''};
+  const channels = sett.channels.split(',').map(x => x.trim()).filter(Boolean);
+  const gift = !isNew && !(s.unitPrice > 0);
+  openSheet(isNew ? 'New sale' : 'Edit sale', `
+    <div class="field"><span class="lbl">Product</span><div class="chips wrap">
+      ${db.Recipes.map(r => `<button type="button" class="chip ${r.name === s.product ? 'on' : ''}" data-act="pickProduct" data-p="${esc(r.name)}" data-price="${recipeCost(r).nice}">${esc(r.name)}</button>`).join('')}</div></div>
+    <label class="field"><input name="product" value="${esc(s.product)}" placeholder="Or type a product name" list="products"></label>
+    ${datalist('products', [...db.Recipes.map(r => r.name), ...db.Sales.map(x => x.product)])}
+    <label class="field"><span>Customer</span><input name="customer" value="${esc(s.customer)}" placeholder="Name" list="customers" autocomplete="off"></label>
+    ${datalist('customers', db.Sales.map(x => x.customer))}
+    <div class="switch-row"><div><b>Gift</b><div class="sub small">Given away, no money received</div></div>
+      <label class="switch"><input type="checkbox" name="gift" ${gift ? 'checked' : ''} data-input="toggleGift"><span></span></label></div>
+    <div class="r2"><label class="field"><span>Quantity</span><input name="qty" inputmode="decimal" value="${esc(s.qty)}" data-input="saleTotal"></label>
+    <label class="field" id="priceField" ${gift ? 'hidden' : ''}><span>Price each ($)</span><input name="unitPrice" inputmode="decimal" value="${esc(s.unitPrice)}" data-input="saleTotal"></label></div>
+    <div class="hint" id="saleTotal"></div>
+    <div class="field" id="chanField" ${gift ? 'hidden' : ''}><span class="lbl">Sold through</span><div class="chips wrap">
+      ${channels.map(c => `<button type="button" class="chip ${c === s.channel ? 'on' : ''}" data-act="pickChannel" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>
+    <input type="hidden" name="channel" value="${esc(s.channel)}">
+    <label class="field"><span>Date</span><input type="date" name="date" value="${esc(s.date)}"></label>
+    <label class="field"><span>Notes</span><textarea name="notes" placeholder="Optional">${esc(s.notes)}</textarea></label>
+    ${isNew ? '' : `<button type="button" class="btn danger block" data-act="deleteSale" data-id="${esc(s.id)}">Delete sale</button>`}
+  `, () => {
+    const f = formData();
+    if (!f.product) return toast('Pick or type a product');
+    const price = f.gift ? 0 : num(f.unitPrice);
+    if (!f.gift && !(price > 0)) return toast('Enter the price, or mark it as a gift');
+    const row = {id: s.id || uid('s'), date: f.date || today(), customer: f.customer, product: f.product, qty: num(f.qty) || 1, unitPrice: price, channel: f.gift ? 'Gift' : f.channel, notes: f.notes};
+    commit([up('Sales', row)]); closeSheet(); toast(isNew ? 'Sale recorded 🎉' : 'Saved');
+  });
+  updateSaleTotal();
+}
+function updateSaleTotal() {
+  const el = $('#saleTotal'); if (!el) return;
+  const gift = $('[name=gift]').checked;
+  const t = num($('[name=qty]').value) * num($('[name=unitPrice]').value);
+  el.textContent = gift ? 'Recorded as a gift ($0)' : t ? 'Total: ' + money(t) : '';
+}
+function matOptions(sel, unitFilter) {
+  const list = db.Materials.filter(m => !unitFilter || unitFilter.includes(m.unit) || m.id === sel);
+  return opt('', '— None —', sel) + list.map(m => opt(m.id, m.name + ' (' + money4(unitCost(m.id)) + '/' + m.unit + ')', sel)).join('');
+}
+function extraRow(x) {
+  return `<div class="extra"><select data-extra="m" data-input="recipeCalc">${matOptions(x.materialId)}</select>
+    <input data-extra="q" inputmode="decimal" value="${esc(x.qty)}" data-input="recipeCalc"><button type="button" class="x" data-act="removeExtra">×</button></div>`;
+}
+function recipeForm(r) {
+  const isNew = !r;
+  r = r ? clone(r) : {id:'', name:'', waxId:(db.Materials.find(m => m.unit === 'g') || {}).id || '', waxGrams:200, fragranceId:(db.Materials.find(m => m.unit === 'mL') || {}).id || '', loadPct:8, dyeId:(db.Materials.find(m => m.unit === 'drop') || {}).id || '', dyeDrops:0, extras:[], laborMin:20, notes:''};
+  openSheet(isNew ? 'New recipe' : 'Edit recipe', `
+    <label class="field"><span>Candle name</span><input name="name" value="${esc(r.name)}" placeholder="e.g. 8 oz Tin – Vanilla"></label>
+    <div class="r2"><label class="field"><span>Wax</span><select name="waxId" data-input="recipeCalc">${matOptions(r.waxId, ['g'])}</select></label>
+    <label class="field"><span>Wax (grams)</span><input name="waxGrams" inputmode="decimal" value="${esc(r.waxGrams)}" data-input="recipeCalc"></label></div>
+    <div class="r2"><label class="field"><span>Fragrance oil</span><select name="fragranceId" data-input="recipeCalc">${matOptions(r.fragranceId, ['mL', 'g'])}</select></label>
+    <label class="field"><span>Fragrance load %</span><input name="loadPct" inputmode="decimal" value="${esc(r.loadPct)}" data-input="recipeCalc"></label></div>
+    <div class="r2"><label class="field"><span>Dye</span><select name="dyeId" data-input="recipeCalc">${matOptions(r.dyeId, ['drop'])}</select></label>
+    <label class="field"><span>Dye drops</span><input name="dyeDrops" inputmode="decimal" value="${esc(r.dyeDrops)}" data-input="recipeCalc"></label></div>
+    <span class="lbl">Jar, wick, label & other items (qty per candle)</span>
+    <div id="extras">${(r.extras || []).map(extraRow).join('')}</div>
+    <button type="button" class="btn soft block" data-act="addExtra" style="margin-bottom:12px">+ Add item</button>
+    <label class="field"><span>Your time per candle (minutes)</span><input name="laborMin" inputmode="decimal" value="${esc(r.laborMin)}" data-input="recipeCalc"></label>
+    <div class="calc" id="recipeCalc"></div>
+    <label class="field"><span>Notes</span><textarea name="notes">${esc(r.notes)}</textarea></label>
+    ${isNew ? '' : `<button type="button" class="btn danger block" data-act="deleteRecipe" data-id="${esc(r.id)}">Delete recipe</button>`}
+  `, () => {
+    const row = readRecipe(r.id || uid('r'));
+    if (!row.name) return toast('Give the candle a name');
+    commit([up('Recipes', row)]); closeSheet(); toast('Recipe saved');
+  });
+  recipeCalc();
+}
+function readRecipe(id) {
+  const f = formData();
+  const extras = $$('#extras .extra').map(el => ({materialId: $('[data-extra=m]', el).value, qty: num($('[data-extra=q]', el).value)})).filter(x => x.materialId && x.qty > 0);
+  return {id, name: f.name, waxId: f.waxId, waxGrams: num(f.waxGrams), fragranceId: f.fragranceId, loadPct: num(f.loadPct), dyeId: f.dyeId, dyeDrops: num(f.dyeDrops), extras, laborMin: num(f.laborMin), notes: f.notes};
+}
+function recipeCalc() {
+  const el = $('#recipeCalc'); if (!el) return;
+  const r = readRecipe('tmp'), c = recipeCost(r);
+  el.innerHTML = `<div class="kv"><span>Fragrance to add</span><b>${c.foQty.toFixed(1)} g · ${(c.foQty / 28.3495).toFixed(2)} oz</b></div>
+    <div class="kv"><span>Total pour weight</span><b>${(r.waxGrams + c.foQty).toFixed(0)} g · ${((r.waxGrams + c.foQty) / 28.3495).toFixed(1)} oz</b></div>
+    <div class="kv"><span>Materials</span><b>${money(c.materials)}</b></div>
+    <div class="kv"><span>Your time + tools</span><b>${money(c.labor + c.overhead)}</b></div>
+    <div class="kv"><span>Total cost</span><b>${money(c.total)}</b></div>
+    <div class="kv"><span>Suggested retail</span><b style="color:var(--accent)">${money(c.nice)}</b></div>`;
+}
+function materialForm(m) {
+  const isNew = !m;
+  m = m || {id:'', name:'', packPrice:'', packSize:'', unit:'each', category:'', notes:''};
+  openSheet(isNew ? 'New material' : 'Edit material', `
+    <label class="field"><span>Name</span><input name="name" value="${esc(m.name)}" placeholder="e.g. Fragrance oil – Vanilla 16 oz"></label>
+    <div class="r2"><label class="field"><span>Pack price ($)</span><input name="packPrice" inputmode="decimal" value="${esc(m.packPrice)}" data-input="matCalc"></label>
+    <label class="field"><span>Pack contains</span><input name="packSize" inputmode="decimal" value="${esc(m.packSize)}" data-input="matCalc"></label></div>
+    <label class="field"><span>Unit</span><select name="unit" data-input="matCalc">${['g','mL','drop','each'].map(u => opt(u, u, m.unit)).join('')}</select></label>
+    <div class="hint">Recipes use wax in g, fragrance in mL (≈ g) and dye in drops. 1 lb = 453.6 g, 1 oz = 28.35 g, 1 fl oz = 29.57 mL.</div>
+    <label class="field"><span>Category</span><select name="category">${opt('', '—', m.category)}${db.Categories.map(c => opt(c.name, c.icon + ' ' + c.name, m.category)).join('')}</select></label>
+    <div class="calc" id="matCalc"></div>
+    <label class="field"><span>Notes</span><textarea name="notes">${esc(m.notes)}</textarea></label>
+    ${isNew ? '' : `<button type="button" class="btn danger block" data-act="deleteMaterial" data-id="${esc(m.id)}">Delete material</button>`}
+  `, () => {
+    const f = formData();
+    if (!f.name) return toast('Add a name');
+    if (!(num(f.packSize) > 0)) return toast('Enter how much the pack contains');
+    commit([up('Materials', {id: m.id || uid('m'), name: f.name, packPrice: num(f.packPrice), packSize: num(f.packSize), unit: f.unit, category: f.category, notes: f.notes})]);
+    closeSheet(); toast('Material saved');
+  });
+  matCalc();
+}
+function matCalc() {
+  const el = $('#matCalc'); if (!el) return;
+  const f = formData(), base = num(f.packSize) ? num(f.packPrice) / num(f.packSize) : 0;
+  el.innerHTML = `<div class="kv"><span>Cost per ${esc(f.unit)}</span><b>${money4(base * (1 + taxInfo().rate))}</b></div><div class="sub small">${base ? '$' + base.toFixed(4) + ' before tax' : ''}</div>`;
+}
+function categoryForm(c) {
+  const isNew = !c;
+  c = c || {id:'', name:'', type:'material', icon:'🏷️'};
+  openSheet(isNew ? 'New category' : 'Edit category', `
+    <label class="field"><span>Name</span><input name="name" value="${esc(c.name)}"></label>
+    <label class="field"><span>Icon</span><input name="icon" value="${esc(c.icon)}" maxlength="4"></label>
+    <div class="chips wrap" style="margin:-4px 0 12px">${ICONS.map(i => `<button type="button" class="chip" data-act="pickIcon" data-i="${i}">${i}</button>`).join('')}</div>
+    <label class="field"><span>Type</span><select name="type">${Object.entries(TYPES).map(([k, v]) => opt(k, v, c.type)).join('')}</select></label>
+    <div class="hint">Reusable tools are spread across candles in pricing. Tax sets the tax rate applied to material costs.</div>
+    ${isNew ? '' : `<button type="button" class="btn danger block" data-act="deleteCategory" data-id="${esc(c.id)}">Delete category</button>`}
+  `, () => {
+    const f = formData();
+    if (!f.name) return toast('Add a name');
+    if (db.Categories.some(x => x.name.toLowerCase() === f.name.toLowerCase() && x.id !== c.id)) return toast('That category already exists');
+    const ops = [up('Categories', {id: c.id || uid('c'), name: f.name, type: f.type, icon: f.icon || '🏷️'})];
+    if (!isNew && c.name !== f.name) {
+      db.Purchases.filter(p => p.category === c.name).forEach(p => ops.push(up('Purchases', {...p, category: f.name})));
+      db.Materials.filter(m => m.category === c.name).forEach(m => ops.push(up('Materials', {...m, category: f.name})));
+    }
+    commit(ops); closeSheet(); toast('Category saved');
+  });
+}
+function settingsForm() {
+  const s = S(), t = taxInfo();
+  openSheet('Pricing rules', `
+    <div class="r2"><label class="field"><span>Profit margin %</span><input name="marginPct" inputmode="decimal" value="${esc(s.marginPct)}"></label>
+    <label class="field"><span>Your time ($/hr)</span><input name="laborRate" inputmode="decimal" value="${esc(s.laborRate)}"></label></div>
+    <div class="hint">Margin is the share of the price you keep as profit. 15% of a $20 candle is $3.</div>
+    <div class="r2"><label class="field"><span>Selling fees %</span><input name="feesPct" inputmode="decimal" value="${esc(s.feesPct)}"></label>
+    <label class="field"><span>Spread tools over</span><input name="overheadSpread" inputmode="numeric" value="${esc(s.overheadSpread)}"></label></div>
+    <div class="hint">Fees: what Etsy, Square, etc. take per sale. Tools: number of candles to spread molds and equipment over.</div>
+    <label class="field"><span>Tax on supplies % (blank = from receipts: ${pct(t.auto * 100)})</span><input name="taxRate" inputmode="decimal" value="${t.manual ? esc(S().taxRate) : ''}" placeholder="Auto"></label>
+    <label class="field"><span>Sales channels (comma separated)</span><input name="channels" value="${esc(s.channels)}"></label>
+  `, () => {
+    const f = formData();
+    const ops = ['marginPct','laborRate','feesPct','overheadSpread'].map(k => up('Settings', {key:k, value:num(f[k])}));
+    ops.push(up('Settings', {key:'taxRate', value: f.taxRate === '' ? '' : num(f.taxRate)}));
+    ops.push(up('Settings', {key:'channels', value: f.channels || DEFAULTS.channels}));
+    commit(ops); closeSheet(); toast('Pricing rules saved');
+  });
+}
+function connectionForm() {
+  openSheet('Google Sheet', `
+    <div class="note" style="margin:0 4px 12px">Paste the Web app URL from Apps Script and the APP_KEY you set in Code.gs. See the setup guide (README).</div>
+    <label class="field"><span>Web app URL</span><input name="apiUrl" value="${esc(cfg.apiUrl)}" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocorrect="off"></label>
+    <label class="field"><span>App key</span><input name="key" value="${esc(cfg.key)}" autocapitalize="off" autocorrect="off"></label>
+    <button type="button" class="btn primary block" data-act="connect">${cfg.apiUrl ? 'Reconnect' : 'Connect'}</button>
+    ${cfg.apiUrl ? `<div class="btns"><button type="button" class="btn soft" data-act="syncNow">Sync now</button><button type="button" class="btn danger" data-act="disconnect">Disconnect</button></div>
+      <div class="note">${queue.length ? queue.length + ' change(s) waiting to sync.' : 'All changes are saved to your Sheet.'}</div>` : ''}
+  `, null);
+}
+async function connect() {
+  const f = formData();
+  if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(f.apiUrl)) return toast('That doesn\'t look like an Apps Script URL');
+  if (!f.key) return toast('Enter your app key');
+  toast('Connecting…');
+  try {
+    const remote = normalize(await apiGetAll(f.apiUrl, f.key));
+    const empty = TABLES.every(t => !remote[t].length);
+    cfg = {apiUrl: f.apiUrl, key: f.key}; store(LS.cfg, cfg);
+    if (empty) {
+      queue = allOps(db); store(LS.queue, queue);
+      toast('Connected — uploading your records…');
+      closeSheet(); await sync();
+      if (!queue.length) toast('All records uploaded to your Sheet ✅');
+    } else {
+      queue = []; store(LS.queue, queue);
+      db = remote; store(LS.data, db);
+      closeSheet(); setSync('ok'); toast('Connected — loaded data from your Sheet');
+    }
+  } catch (e) {
+    toast('Could not connect: ' + e.message);
+  }
+}
+function exportCsv() {
+  const rows = [['Type','Date','Name','Category / Product','Vendor / Customer','Qty','Amount','Notes']];
+  db.Purchases.forEach(p => rows.push(['Purchase', p.date, p.item, p.category, p.vendor, p.qty, -p.amount, p.notes]));
+  db.Sales.forEach(s => rows.push(['Sale', s.date, s.product, s.channel, s.customer, s.qty, s.qty * s.unitPrice, s.notes]));
+  const csv = rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+  a.download = 'scent-and-soul-' + today() + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------------- Events ---------------- */
+const ACT = {
+  fab: () => tab === 'buy' ? purchaseForm() : tab === 'sell' ? saleForm() : tab === 'price' ? recipeForm() : openSheet('Add', `<button class="btn primary block" data-act="newPurchase" style="margin:6px 0 10px">🛍️ New purchase</button><button class="btn soft block" data-act="newSale">🕯️ New sale</button>`, null),
+  newPurchase: () => purchaseForm(), newSale: () => saleForm(),
+  closeSheet, sheetSave: () => sheetSave && sheetSave(),
+  syncNow: () => sync(true),
+  filterCat: a => { catFilter = a.dataset.c; render(); },
+  editPurchase: a => purchaseForm(db.Purchases.find(p => p.id === a.dataset.id)),
+  editSale: a => saleForm(db.Sales.find(s => s.id === a.dataset.id)),
+  editRecipe: a => recipeForm(db.Recipes.find(r => r.id === a.dataset.id)),
+  editMaterial: a => materialForm(db.Materials.find(m => m.id === a.dataset.id)),
+  editCategory: a => categoryForm(db.Categories.find(c => c.id === a.dataset.id)),
+  newCategory: () => categoryForm(), newMaterial: () => materialForm(), newRecipe: () => recipeForm(),
+  openSettings: () => settingsForm(), openConnection: () => connectionForm(), connect,
+  disconnect: () => { if (!confirm('Disconnect from Google Sheet? Your data stays on this phone.')) return; cfg = {apiUrl:'', key:''}; queue = []; store(LS.cfg, cfg); store(LS.queue, queue); closeSheet(); setSync('local'); },
+  sellRecipe: a => saleForm(null, a.dataset.id),
+  exportCsv,
+  pickCat: a => { $('[name=category]').value = a.dataset.c; $$('#catChips .chip').forEach(c => c.classList.toggle('on', c === a)); $('#catChips').dataset.touched = '1'; $('#catHint').textContent = ''; },
+  toggleNewCat: () => { const m = $('#newCat'); m.hidden = !m.hidden; if (!m.hidden) $('#ncName').focus(); },
+  addCatInline: () => {
+    const name = $('#ncName').value.trim(); if (!name) return toast('Add a name');
+    if (cat(name)) return toast('That category already exists');
+    commitQuiet([up('Categories', {id: uid('c'), name, type: $('#ncType').value, icon: $('#ncIcon').value.trim() || '🏷️'})]);
+    $('[name=category]').value = name; $('#catChips').innerHTML = catChips(name); $('#catChips').dataset.touched = '1'; $('#newCat').hidden = true; toast('Category added');
+  },
+  pickProduct: a => { $('[name=product]').value = a.dataset.p; $$('[data-act=pickProduct]').forEach(c => c.classList.toggle('on', c === a)); if (!num($('[name=unitPrice]').value)) $('[name=unitPrice]').value = a.dataset.price; updateSaleTotal(); },
+  pickChannel: a => { const on = !a.classList.contains('on'); $$('[data-act=pickChannel]').forEach(c => c.classList.remove('on')); a.classList.toggle('on', on); $('[name=channel]').value = on ? a.dataset.c : ''; },
+  pickIcon: a => { $('[name=icon]').value = a.dataset.i; },
+  addExtra: () => { $('#extras').insertAdjacentHTML('beforeend', extraRow({materialId:'', qty:1})); },
+  removeExtra: a => { a.closest('.extra').remove(); recipeCalc(); },
+  deletePurchase: a => { if (confirm('Delete this purchase?')) { commit([del('Purchases', a.dataset.id)]); closeSheet(); toast('Deleted'); } },
+  deleteSale: a => { if (confirm('Delete this sale?')) { commit([del('Sales', a.dataset.id)]); closeSheet(); toast('Deleted'); } },
+  deleteRecipe: a => { if (confirm('Delete this recipe?')) { commit([del('Recipes', a.dataset.id)]); closeSheet(); toast('Deleted'); } },
+  deleteMaterial: a => {
+    const used = db.Recipes.some(r => [r.waxId, r.fragranceId, r.dyeId, ...(r.extras || []).map(x => x.materialId)].includes(a.dataset.id));
+    if (confirm(used ? 'A recipe uses this material. Delete anyway?' : 'Delete this material?')) { commit([del('Materials', a.dataset.id)]); closeSheet(); toast('Deleted'); }
+  },
+  deleteCategory: a => {
+    const c = db.Categories.find(x => x.id === a.dataset.id);
+    const n = db.Purchases.filter(p => p.category === c.name).length;
+    if (n) return toast(`${n} purchase(s) use this category — move them first`);
+    if (confirm('Delete this category?')) { commit([del('Categories', c.id)]); closeSheet(); toast('Deleted'); }
+  }
+};
+function commitQuiet(ops) { ops.forEach(applyLocal); db = normalize(db); store(LS.data, db); if (cfg.apiUrl) { queue.push(...clone(ops)); store(LS.queue, queue); sync(); } }
+const INPUT = {
+  search: el => { q = el.value; $('#buyList').innerHTML = buyList(); },
+  itemSuggest: el => {
+    if ($('#catChips').dataset.touched) return;
+    const c = suggestCategory(el.value);
+    $('[name=category]').value = c;
+    $$('#catChips [data-act=pickCat]').forEach(ch => ch.classList.toggle('on', ch.dataset.c === c));
+    $('#catHint').textContent = c ? '· suggested' : '';
+  },
+  toggleMat: el => { $('#matFields').hidden = !el.checked; },
+  toggleGift: el => { $('#priceField').hidden = el.checked; $('#chanField').hidden = el.checked; updateSaleTotal(); },
+  saleTotal: updateSaleTotal, recipeCalc, matCalc
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab]');
+  if (t) { tab = t.dataset.tab; q = ''; catFilter = ''; render(); window.scrollTo({top:0, behavior:'smooth'}); return; }
+  const a = e.target.closest('[data-act]');
+  if (a && ACT[a.dataset.act]) { e.preventDefault(); ACT[a.dataset.act](a, e); }
+});
+document.addEventListener('input', e => { const f = e.target.dataset.input; if (f && INPUT[f]) INPUT[f](e.target); });
+document.addEventListener('change', e => { const f = e.target.dataset.input; if (f && INPUT[f] && e.target.tagName === 'SELECT') INPUT[f](e.target); });
+window.addEventListener('online', () => sync());
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+render();
+setSync(cfg.apiUrl ? 'busy' : 'local');
+sync();
+</script>
+</body>
+</html>
