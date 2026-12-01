@@ -57,6 +57,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 @keyframes pulse{50%{opacity:.3}}
 
 main{padding:4px 0 calc(110px + env(safe-area-inset-bottom))}
+.simbar{background:var(--glass-strong)!important;position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:10;margin:8px 16px;padding:12px 16px;border-radius:20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.simbar .big{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.simbar.pos .big{color:var(--green)} .simbar.neg .big{color:var(--red)}
+.unit{display:flex;align-items:center;gap:6px}
+.unit input{flex:1}
+.unit small{color:var(--sub);font-size:12.5px;white-space:nowrap}
 .card{border-radius:22px;margin:12px 16px;padding:16px}
 .card-title{font-size:13px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
 .card-title a,.link{color:var(--accent);font-weight:600;text-transform:none;letter-spacing:0;font-size:14px}
@@ -111,7 +117,8 @@ main{padding:4px 0 calc(110px + env(safe-area-inset-bottom))}
 /* Tab bar */
 .tabbar{position:fixed;left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom));height:66px;border-radius:26px;
   display:flex;justify-content:space-around;align-items:center;z-index:30}
-.tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--sub);padding:6px 8px;border-radius:16px;min-width:58px}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:600;color:var(--sub);padding:6px 4px;border-radius:16px;min-width:50px}
+.tabbar{left:10px;right:10px}
 .tabbar button svg{width:24px;height:24px}
 .tabbar button.on{color:var(--accent);background:var(--chip)}
 
@@ -212,6 +219,7 @@ em.sug{font-style:normal;color:var(--accent);font-weight:600}
   <button data-tab="buy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>Purchases</button>
   <button data-tab="sell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12 12 20l-8-8V4h8z"/><circle cx="8" cy="8" r="1.5"/></svg>Sales</button>
   <button data-tab="price"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2 3 4 4.5 4 7.5a4 4 0 0 1-8 0C8 8 10 6.5 12 3z"/><rect x="7" y="14" width="10" height="7" rx="1.5"/></svg>Pricing</button>
+  <button data-tab="sim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Simulate</button>
   <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button>
 </nav>
 
@@ -284,11 +292,12 @@ const SEED = {
   Settings: [
     {key:'laborRate',value:15},{key:'marginPct',value:15},{key:'feesPct',value:0},
     {key:'overheadSpread',value:100},{key:'taxRate',value:''},
-    {key:'channels',value:'In person, Instagram, Facebook, Etsy, Website'}
+    {key:'channels',value:'In person, Instagram, Facebook, Etsy, Website'},
+    {key:'deliveryOptions',value:'Pickup=0, Hand delivery=0, USPS, UPS, FedEx, Courier'}
   ]
 };
 const TABLES = ['Purchases','Sales','Categories','Materials','Recipes','Settings'];
-const DEFAULTS = {laborRate:15, marginPct:15, feesPct:0, overheadSpread:100, taxRate:'', channels:'In person, Instagram, Facebook, Etsy, Website'};
+const DEFAULTS = {laborRate:15, marginPct:15, feesPct:0, overheadSpread:100, taxRate:'', channels:'In person, Instagram, Facebook, Etsy, Website', deliveryOptions:'Pickup=0, Hand delivery=0, USPS, UPS, FedEx, Courier'};
 const TYPES = {material:'Ingredient / supply', overhead:'Reusable tool (spread over candles)', tax:'Tax', other:'Other expense'};
 const PALETTE = ['#c4703a','#8e6ccf','#36a6a0','#e2a73a','#d65a7a','#5b8def','#79b35f','#a1887f','#9a9aa0','#ef8a5a','#6d6d72','#c9a227','#4f9dd9'];
 const ICONS = ['🕯️','🫙','🌸','🧵','🎨','🧁','🛠️','🏷️','🧾','📦','📣','🎁','🧴','🌿','🍯','🧪','💡','🚚'];
@@ -311,7 +320,7 @@ const fmtDate = s => s ? toDate(s).toLocaleDateString('en-US', {month:'short', d
 const monthKey = s => String(s || '').slice(0, 7);
 const monthName = k => { const [y, m] = k.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('en-US', {month:'long', year:'numeric'}); };
 const sum = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
-const LS = {cfg:'ss_cfg', data:'ss_data', queue:'ss_queue'};
+const LS = {cfg:'ss_cfg', data:'ss_data', queue:'ss_queue', sim:'ss_sim'};
 const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
@@ -329,7 +338,8 @@ function normalize(d) {
   TABLES.forEach(t => out[t] = Array.isArray(d[t]) ? d[t] : []);
   const N = (o, keys) => keys.forEach(k => { if (k in o) o[k] = o[k] === '' || o[k] === null ? (k === 'qty' ? 1 : 0) : num(o[k]); });
   out.Purchases.forEach(r => { N(r, ['qty','amount']); r.date = String(r.date || '').slice(0, 10); r.id = String(r.id); });
-  out.Sales.forEach(r => { N(r, ['qty','unitPrice']); r.date = String(r.date || '').slice(0, 10); r.id = String(r.id); });
+  out.Sales.forEach(r => { N(r, ['qty','unitPrice']); r.date = String(r.date || '').slice(0, 10); r.id = String(r.id);
+    r.deliveryMethod = String(r.deliveryMethod || ''); r.deliveryCharge = num(r.deliveryCharge); r.deliveryCost = num(r.deliveryCost); });
   out.Materials.forEach(r => { N(r, ['packPrice','packSize']); r.id = String(r.id); });
   out.Recipes.forEach(r => {
     N(r, ['waxGrams','loadPct','dyeDrops','laborMin']); r.id = String(r.id);
@@ -347,7 +357,9 @@ function S() {
   return o;
 }
 const cat = name => db.Categories.find(c => c.name === name);
-const catIcon = name => (cat(name) || {}).icon || '🧾';
+const catIcon = name => name === 'Delivery' ? '🚚' : (cat(name) || {}).icon || '🧾';
+const saleRev = s => s.qty * s.unitPrice + num(s.deliveryCharge);
+const deliveryOpts = () => S().deliveryOptions.split(',').map(x => x.trim()).filter(Boolean).map(x => { const [n, c] = x.split('='); return {name: n.trim(), cost: c === undefined || c.trim() === '' ? null : num(c)}; });
 const catColor = name => { const i = db.Categories.findIndex(c => c.name === name); return PALETTE[(i < 0 ? db.Categories.length : i) % PALETTE.length]; };
 const mat = id => db.Materials.find(m => m.id === id);
 
@@ -459,21 +471,22 @@ function recipeCost(r) {
     nice: Math.ceil(suggested), profitAtNice: Math.ceil(suggested) * (1 - fees) - total};
 }
 function kpis() {
-  const revenue = sum(db.Sales, s => s.qty * s.unitPrice);
-  const expenses = sum(db.Purchases, p => p.amount);
+  const revenue = sum(db.Sales, saleRev);
+  const delivery = sum(db.Sales, s => s.deliveryCost);
+  const expenses = sum(db.Purchases, p => p.amount) + delivery;
   const sold = sum(db.Sales.filter(s => s.unitPrice > 0), s => s.qty);
   const gifted = sum(db.Sales.filter(s => !(s.unitPrice > 0)), s => s.qty);
-  const avgPrice = sold ? revenue / sold : 0;
+  const avgPrice = sold ? sum(db.Sales, s => s.qty * s.unitPrice) / sold : 0;
   const mk = monthKey(today());
-  const monthSpent = sum(db.Purchases.filter(p => monthKey(p.date) === mk), p => p.amount);
-  const monthRev = sum(db.Sales.filter(s => monthKey(s.date) === mk), s => s.qty * s.unitPrice);
+  const monthSpent = sum(db.Purchases.filter(p => monthKey(p.date) === mk), p => p.amount) + sum(db.Sales.filter(s => monthKey(s.date) === mk), s => s.deliveryCost);
+  const monthRev = sum(db.Sales.filter(s => monthKey(s.date) === mk), saleRev);
   const profit = revenue - expenses;
   let beMsg = '';
   if (profit < 0) {
     const ref = avgPrice || (db.Recipes[0] ? recipeCost(db.Recipes[0]).nice : 0);
     if (ref > 0) beMsg = `About ${Math.ceil(-profit / ref)} more sales at ${money(ref)} to earn back what you've spent`;
   } else if (revenue > 0) beMsg = 'You have earned back everything spent so far 🎉';
-  return {revenue, expenses, profit, sold, gifted, avgPrice, monthSpent, monthRev,
+  return {revenue, expenses, delivery, profit, sold, gifted, avgPrice, monthSpent, monthRev,
     recovered: expenses ? Math.min(100, revenue / expenses * 100) : 0, beMsg};
 }
 function suggestCategory(text) {
@@ -505,8 +518,8 @@ function suggestCategory(text) {
 function barChart() {
   const now = new Date(), months = [];
   for (let i = 5; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push(d.getFullYear() + '-' + pad(d.getMonth() + 1)); }
-  const rows = months.map(k => ({k, rev: sum(db.Sales.filter(s => monthKey(s.date) === k), s => s.qty * s.unitPrice),
-    exp: sum(db.Purchases.filter(p => monthKey(p.date) === k), p => p.amount)}));
+  const rows = months.map(k => ({k, rev: sum(db.Sales.filter(s => monthKey(s.date) === k), saleRev),
+    exp: sum(db.Purchases.filter(p => monthKey(p.date) === k), p => p.amount) + sum(db.Sales.filter(s => monthKey(s.date) === k), s => s.deliveryCost)}));
   const max = Math.max(1, ...rows.map(r => Math.max(r.rev, r.exp)));
   const W = 330, H = 160, top = 14, bottom = 26, gw = W / 6, bw = 15, ch = H - top - bottom;
   let g = '';
@@ -525,9 +538,10 @@ function barChart() {
 function donut() {
   const by = {};
   db.Purchases.forEach(p => by[p.category] = (by[p.category] || 0) + p.amount);
+  const dlv = sum(db.Sales, s => s.deliveryCost); if (dlv > 0) by.Delivery = (by.Delivery || 0) + dlv;
   const rows = Object.entries(by).sort((a, b) => b[1] - a[1]);
   const total = sum(rows, r => r[1]);
-  if (!total) return '<div class="empty">No purchases yet</div>';
+  if (!total) return '<div class="empty">No spending yet</div>';
   const R = 52, C = 2 * Math.PI * R;
   let off = 0, arcs = '';
   rows.forEach(([n, v]) => {
@@ -544,13 +558,14 @@ function donut() {
 }
 
 /* ---------------- Views ---------------- */
-const TITLES = {home:'Home', buy:'Purchases', sell:'Sales', price:'Pricing', more:'More'};
+const TITLES = {home:'Home', buy:'Purchases', sell:'Sales', price:'Pricing', sim:'Simulate', more:'More'};
 function render() {
   $('#title').textContent = TITLES[tab];
   $$('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   $('#fab').style.display = ['buy', 'sell', 'price', 'home'].includes(tab) ? 'grid' : 'none';
-  const v = {home: viewHome, buy: viewBuy, sell: viewSell, price: viewPrice, more: viewMore}[tab]();
+  const v = {home: viewHome, buy: viewBuy, sell: viewSell, price: viewPrice, sim: viewSim, more: viewMore}[tab]();
   $('#view').innerHTML = v;
+  if (tab === 'sim') simUpdate();
 }
 function connectBanner() {
   if (cfg.apiUrl) return '';
@@ -559,7 +574,7 @@ function connectBanner() {
 function viewHome() {
   const k = kpis();
   const recent = [...db.Purchases.map(p => ({d:p.date, t:'buy', id:p.id, title:p.item, sub:p.category, amt:-p.amount, ic:catIcon(p.category)})),
-    ...db.Sales.map(s => ({d:s.date, t:'sell', id:s.id, title:(s.customer || 'Sale') + ' · ' + s.product, sub:s.qty + ' × ' + money(s.unitPrice), amt:s.qty * s.unitPrice, ic:s.unitPrice > 0 ? '🕯️' : '🎁'}))]
+    ...db.Sales.map(s => ({d:s.date, t:'sell', id:s.id, title:(s.customer || 'Sale') + ' · ' + s.product, sub:s.qty + ' × ' + money(s.unitPrice) + (s.deliveryMethod ? ' · ' + s.deliveryMethod : ''), amt:saleRev(s), ic:s.unitPrice > 0 ? '🕯️' : '🎁'}))]
     .sort((a, b) => b.d.localeCompare(a.d)).slice(0, 6);
   return `${connectBanner()}
   <div class="card glass hero ${k.profit >= 0 ? 'pos' : 'neg'}">
@@ -614,14 +629,14 @@ function viewSell() {
   items.forEach(s => (groups[monthKey(s.date)] = groups[monthKey(s.date)] || []).push(s));
   return `${connectBanner()}
   <div class="grid2">
-    <div class="card glass kpi"><div class="l">Revenue</div><div class="v">${money(k.revenue)}</div></div>
+    <div class="card glass kpi"><div class="l">Revenue</div><div class="v">${money(k.revenue)}</div>${k.delivery ? `<div class="sub small">${money(k.delivery)} spent on delivery</div>` : ''}</div>
     <div class="card glass kpi"><div class="l">Candles</div><div class="v">${k.sold}</div><div class="sub small">sold · ${k.gifted} gifted</div></div>
   </div>
   <div class="card glass list">
-    ${items.length ? Object.entries(groups).map(([m, arr]) => `<div class="month"><span>${monthName(m)}</span><span>${money(sum(arr, s => s.qty * s.unitPrice))}</span></div>` +
+    ${items.length ? Object.entries(groups).map(([m, arr]) => `<div class="month"><span>${monthName(m)}</span><span>${money(sum(arr, saleRev))}</span></div>` +
       arr.map(s => `<div class="row" data-act="editSale" data-id="${esc(s.id)}"><div class="ic">${s.unitPrice > 0 ? '🕯️' : '🎁'}</div>
-        <div class="grow"><div class="ttl">${esc(s.customer || 'Customer')}</div><div class="sub small">${fmtDate(s.date)} · ${esc(s.product)} · ${s.qty} × ${money(s.unitPrice)}${s.channel ? ' · ' + esc(s.channel) : ''}</div></div>
-        <div class="amt ${s.unitPrice > 0 ? 'pos' : ''}">${s.unitPrice > 0 ? '+' + money(s.qty * s.unitPrice) : 'Gift'}</div></div>`).join('')).join('') : '<div class="empty">No sales yet — tap + to record one</div>'}
+        <div class="grow"><div class="ttl">${esc(s.customer || 'Customer')}</div><div class="sub small">${fmtDate(s.date)} · ${esc(s.product)} · ${s.qty} × ${money(s.unitPrice)}${s.channel ? ' · ' + esc(s.channel) : ''}${s.deliveryMethod || s.deliveryCost ? ' · 🚚 ' + esc(s.deliveryMethod || 'Delivery') + (s.deliveryCost ? ' ' + money(s.deliveryCost) : '') : ''}</div></div>
+        <div class="amt ${saleRev(s) > 0 ? 'pos' : ''}">${saleRev(s) > 0 ? '+' + money(saleRev(s)) : 'Gift'}</div></div>`).join('')).join('') : '<div class="empty">No sales yet — tap + to record one</div>'}
   </div>`;
 }
 function costStack(c) {
@@ -692,6 +707,94 @@ function viewMore() {
   <div class="empty small">Scent &amp; Soul · your data lives in your own Google Sheet</div>`;
 }
 
+
+/* ---------------- Simulate a sale ---------------- */
+let sim = load(LS.sim, null);
+const r2 = n => Math.round(num(n) * 100) / 100, r4 = n => Math.round(num(n) * 10000) / 10000;
+function simFromRecipe(r) {
+  const s = S(), tools = r2(overheadInfo().perCandle);
+  if (!r) return {recipe:'', price:20, qty:1, deliveryMethod:'', deliveryCost:0, deliveryCharge:0, feesPct:s.feesPct, waxG:200, waxRate:0, loadPct:8,
+    foRate:0, dyeDrops:0, dyeRate:0, container:0, other:0, tools, includeLabor:true, laborMin:20, laborRate:s.laborRate};
+  const isCont = x => (mat(x.materialId) || {}).category === 'Containers';
+  const ex = r.extras || [];
+  return {recipe:r.name, price:recipeCost(r).nice, qty:1, deliveryMethod:'', deliveryCost:0, deliveryCharge:0, feesPct:s.feesPct,
+    waxG:r.waxGrams, waxRate:r4(unitCost(r.waxId)), loadPct:r.loadPct, foRate:r4(unitCost(r.fragranceId)),
+    dyeDrops:r.dyeDrops, dyeRate:r4(unitCost(r.dyeId)),
+    container:r2(sum(ex.filter(isCont), x => num(x.qty) * unitCost(x.materialId))),
+    other:r2(sum(ex.filter(x => !isCont(x)), x => num(x.qty) * unitCost(x.materialId))),
+    tools, includeLabor:true, laborMin:r.laborMin, laborRate:s.laborRate};
+}
+function simCalc(m) {
+  const q = Math.max(1, num(m.qty)), f = num(m.feesPct) / 100, target = S().marginPct / 100;
+  const foG = num(m.waxG) * num(m.loadPct) / 100;
+  const per = {Wax: num(m.waxG) * num(m.waxRate), Fragrance: foG * num(m.foRate), Color: num(m.dyeDrops) * num(m.dyeRate),
+    Container: num(m.container), 'Wick, label & other': num(m.other)};
+  const materials = sum(Object.values(per), v => v);
+  const labor = m.includeLabor ? num(m.laborMin) / 60 * num(m.laborRate) : 0, tools = num(m.tools);
+  const perCandle = materials + labor + tools;
+  const revenue = num(m.price) * q + num(m.deliveryCharge);
+  const fees = revenue * f;
+  const profit = revenue - perCandle * q - num(m.deliveryCost) - fees;
+  const breakEven = ((perCandle * q + num(m.deliveryCost)) / Math.max(0.05, 1 - f) - num(m.deliveryCharge)) / q;
+  const matBudget = (revenue * (1 - f - target) - num(m.deliveryCost) - (labor + tools) * q) / q;
+  return {q, foG, per, materials, labor, tools, perCandle, revenue, fees, profit, margin: revenue ? profit / revenue * 100 : 0,
+    breakEven, matBudget, target: target * 100, profitNoLabor: profit + labor * q};
+}
+const simIn = (k, label, unit, step) => `<label class="field"><span>${label}</span><div class="unit"><input data-k="${k}" inputmode="decimal" value="${esc(sim[k])}" data-input="sim">${unit ? `<small>${unit}</small>` : ''}</div></label>`;
+function viewSim() {
+  if (!sim) { sim = simFromRecipe(db.Recipes[0]); store(LS.sim, sim); }
+  return `<div class="simbar glass" id="simBar"></div>
+  <div class="chips">${db.Recipes.map(r => `<button class="chip ${sim.recipe === r.name ? 'on' : ''}" data-act="simRecipe" data-id="${esc(r.id)}">${esc(r.name)}</button>`).join('')}
+    <button class="chip ${!sim.recipe ? 'on' : ''}" data-act="simRecipe" data-id="">Blank</button></div>
+  <div id="simForm">
+  <div class="card glass"><div class="card-title">The sale</div>
+    <div class="r2">${simIn('price', 'Selling price each ($)')}${simIn('qty', 'Candles')}</div>
+    <span class="lbl">Delivery</span>
+    <div class="chips wrap" style="margin-bottom:10px">${deliveryOpts().map(d => `<button type="button" class="chip ${d.name === sim.deliveryMethod ? 'on' : ''}" data-act="simDelivery" data-d="${esc(d.name)}" data-cost="${d.cost === null ? '' : d.cost}">${esc(d.name)}</button>`).join('')}</div>
+    <div class="r2">${simIn('deliveryCost', 'Delivery cost you pay ($)')}${simIn('deliveryCharge', 'Customer pays for delivery ($)')}</div>
+    ${simIn('feesPct', 'Selling fees', '%')}
+  </div>
+  <div class="card glass"><div class="card-title">What goes into each candle</div>
+    <div class="r2">${simIn('waxG', 'Wax', 'g')}${simIn('waxRate', 'Wax cost', '$/g')}</div>
+    <div class="hint" id="simWaxHint"></div>
+    <div class="r2">${simIn('loadPct', 'Fragrance load', '%')}${simIn('foRate', 'Fragrance cost', '$/mL')}</div>
+    <div class="hint" id="simFoHint"></div>
+    <div class="r2">${simIn('dyeDrops', 'Color', 'drops')}${simIn('dyeRate', 'Color cost', '$/drop')}</div>
+    <div class="r2">${simIn('container', 'Container ($)')}${simIn('other', 'Wick, label & other ($)')}</div>
+    ${simIn('tools', 'Tools & molds share ($)')}
+    <div class="switch-row"><div><b>Count my time</b><div class="sub small">Include your labor as a cost</div></div>
+      <label class="switch"><input type="checkbox" data-k="includeLabor" ${sim.includeLabor ? 'checked' : ''} data-input="sim"><span></span></label></div>
+    <div class="r2" id="simLabor" ${sim.includeLabor ? '' : 'hidden'}>${simIn('laborMin', 'Your time', 'min')}${simIn('laborRate', 'Rate', '$/hr')}</div>
+  </div>
+  </div>
+  <div class="card glass" id="simResult"></div>
+  <div class="btns" style="margin:0 16px"><button class="btn soft" data-act="simReset">Reset</button><button class="btn primary" data-act="simRecord">Record this sale</button></div>`;
+}
+function simUpdate() {
+  const el = $('#simResult'); if (!el) return;
+  const c = simCalc(sim), pos = c.profit >= 0;
+  const bar = $('#simBar');
+  bar.className = 'simbar glass ' + (pos ? 'pos' : 'neg');
+  bar.innerHTML = `<div><div class="sub small">${pos ? 'Profit' : 'Loss'} on this sale</div><div class="big">${money(c.profit)}</div></div>
+    <div style="text-align:right"><div class="sub small">Margin</div><b>${pct(c.margin)}</b></div>`;
+  $('#simWaxHint').textContent = `${(num(sim.waxG) / 28.3495).toFixed(1)} oz wax · ${money(c.per.Wax)} per candle`;
+  $('#simFoHint').textContent = `Add ${c.foG.toFixed(1)} g (${(c.foG / 28.3495).toFixed(2)} oz) fragrance · ${money(c.per.Fragrance)} per candle`;
+  const line = (l, v, cls) => `<div class="kv"><span>${l}</span><b class="${cls || ''}">${v}</b></div>`;
+  el.innerHTML = `<div class="card-title">This sale${c.q > 1 ? ` (${c.q} candles)` : ''}</div>
+    ${line('Customer pays', money(c.revenue))}
+    ${line('Materials' + (c.q > 1 ? ` (${money(c.materials)} each)` : ''), '−' + money(c.materials * c.q))}
+    ${c.labor ? line('Your time', '−' + money(c.labor * c.q)) : ''}
+    ${c.tools ? line('Tools & molds', '−' + money(c.tools * c.q)) : ''}
+    ${num(sim.deliveryCost) ? line('Delivery' + (sim.deliveryMethod ? ' (' + esc(sim.deliveryMethod) + ')' : ''), '−' + money(num(sim.deliveryCost))) : ''}
+    ${c.fees ? line('Selling fees', '−' + money(c.fees)) : ''}
+    ${line(pos ? 'Profit' : 'Loss', money(c.profit), pos ? 'amt pos' : 'warn')}
+    ${c.labor ? `<div class="note">Without counting your time: ${money(c.profitNoLabor)}</div>` : ''}
+    <div class="stack">${Object.entries(c.per).filter(e => e[1] > 0.001).map(([n, v], i) => `<span style="width:${v / Math.max(c.materials, 0.0001) * 100}%;background:${['#e2a73a','#8e6ccf','#d65a7a','#36a6a0','#9a9aa0'][i % 5]}"></span>`).join('')}</div>
+    <div class="legend wrap">${Object.entries(c.per).filter(e => e[1] > 0.001).map(([n, v]) => `<span>${n} ${money(v)}</span>`).join('')}</div>
+    <div class="note">Break-even price: <b>${money(c.breakEven)}</b> per candle.</div>
+    <div class="note ${c.matBudget < c.materials ? 'warn' : ''}">To keep your ${pct(c.target)} margin at ${money(num(sim.price))}, materials can cost up to <b>${money(Math.max(0, c.matBudget))}</b> per candle (now ${money(c.materials)}).</div>`;
+}
+
 /* ---------------- Bottom sheet ---------------- */
 let sheetSave = null;
 function openSheet(title, body, onSave, saveLabel = 'Save') {
@@ -756,11 +859,11 @@ function purchaseForm(p) {
   });
   if (isNew && !p.category) setTimeout(() => $('[name=item]').focus(), 350);
 }
-function saleForm(s, recipeId) {
+function saleForm(s, recipeId, prefill) {
   const isNew = !s;
   const sett = S();
   const r0 = recipeId ? db.Recipes.find(r => r.id === recipeId) : null;
-  s = s || {id:'', date:today(), customer:'', product: r0 ? r0.name : '', qty:1, unitPrice: r0 ? recipeCost(r0).nice : '', channel:'', notes:''};
+  s = s || {id:'', date:today(), customer:'', product: r0 ? r0.name : '', qty:1, unitPrice: r0 ? recipeCost(r0).nice : '', channel:'', notes:'', deliveryMethod:'', deliveryCost:'', deliveryCharge:'', ...(prefill || {})};
   const channels = sett.channels.split(',').map(x => x.trim()).filter(Boolean);
   const gift = !isNew && !(s.unitPrice > 0);
   openSheet(isNew ? 'New sale' : 'Edit sale', `
@@ -778,6 +881,11 @@ function saleForm(s, recipeId) {
     <div class="field" id="chanField" ${gift ? 'hidden' : ''}><span class="lbl">Sold through</span><div class="chips wrap">
       ${channels.map(c => `<button type="button" class="chip ${c === s.channel ? 'on' : ''}" data-act="pickChannel" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>
     <input type="hidden" name="channel" value="${esc(s.channel)}">
+    <div class="field"><span class="lbl">Delivery</span><div class="chips wrap">
+      ${deliveryOpts().map(d => `<button type="button" class="chip ${d.name === s.deliveryMethod ? 'on' : ''}" data-act="pickDelivery" data-d="${esc(d.name)}" data-cost="${d.cost === null ? '' : d.cost}">${esc(d.name)}</button>`).join('')}</div></div>
+    <input type="hidden" name="deliveryMethod" value="${esc(s.deliveryMethod)}">
+    <div class="r2"><label class="field"><span>Delivery cost you paid ($)</span><input name="deliveryCost" inputmode="decimal" value="${s.deliveryCost ? esc(s.deliveryCost) : ''}" placeholder="0.00" data-input="saleTotal"></label>
+    <label class="field"><span>Customer paid for delivery ($)</span><input name="deliveryCharge" inputmode="decimal" value="${s.deliveryCharge ? esc(s.deliveryCharge) : ''}" placeholder="0.00" data-input="saleTotal"></label></div>
     <label class="field"><span>Date</span><input type="date" name="date" value="${esc(s.date)}"></label>
     <label class="field"><span>Notes</span><textarea name="notes" placeholder="Optional">${esc(s.notes)}</textarea></label>
     ${isNew ? '' : `<button type="button" class="btn danger block" data-act="deleteSale" data-id="${esc(s.id)}">Delete sale</button>`}
@@ -786,16 +894,19 @@ function saleForm(s, recipeId) {
     if (!f.product) return toast('Pick or type a product');
     const price = f.gift ? 0 : num(f.unitPrice);
     if (!f.gift && !(price > 0)) return toast('Enter the price, or mark it as a gift');
-    const row = {id: s.id || uid('s'), date: f.date || today(), customer: f.customer, product: f.product, qty: num(f.qty) || 1, unitPrice: price, channel: f.gift ? 'Gift' : f.channel, notes: f.notes};
+    const row = {id: s.id || uid('s'), date: f.date || today(), customer: f.customer, product: f.product, qty: num(f.qty) || 1, unitPrice: price, channel: f.gift ? 'Gift' : f.channel, notes: f.notes,
+      deliveryMethod: f.deliveryMethod, deliveryCharge: num(f.deliveryCharge), deliveryCost: num(f.deliveryCost)};
     commit([up('Sales', row)]); closeSheet(); toast(isNew ? 'Sale recorded 🎉' : 'Saved');
   });
   updateSaleTotal();
 }
 function updateSaleTotal() {
   const el = $('#saleTotal'); if (!el) return;
-  const gift = $('[name=gift]').checked;
-  const t = num($('[name=qty]').value) * num($('[name=unitPrice]').value);
-  el.textContent = gift ? 'Recorded as a gift ($0)' : t ? 'Total: ' + money(t) : '';
+  const gift = $('#sheetBody [name=gift]').checked;
+  const F = n => $('#sheetBody [name=' + n + ']');
+  const t = (gift ? 0 : num(F('qty').value) * num(F('unitPrice').value)) + num(F('deliveryCharge').value);
+  const dc = num(F('deliveryCost').value);
+  el.textContent = (gift ? 'Gift' + (t ? ' · customer paid ' + money(t) : '') : t ? 'Customer pays ' + money(t) : '') + (dc ? ' · after delivery cost you get ' + money(t - dc) : '');
 }
 function matOptions(sel, unitFilter) {
   const list = db.Materials.filter(m => !unitFilter || unitFilter.includes(m.unit) || m.id === sel);
@@ -905,11 +1016,14 @@ function settingsForm() {
     <div class="hint">Fees: what Etsy, Square, etc. take per sale. Tools: number of candles to spread molds and equipment over.</div>
     <label class="field"><span>Tax on supplies % (blank = from receipts: ${pct(t.auto * 100)})</span><input name="taxRate" inputmode="decimal" value="${t.manual ? esc(S().taxRate) : ''}" placeholder="Auto"></label>
     <label class="field"><span>Sales channels (comma separated)</span><input name="channels" value="${esc(s.channels)}"></label>
+    <label class="field"><span>Delivery options (comma separated)</span><input name="deliveryOptions" value="${esc(s.deliveryOptions)}"></label>
+    <div class="hint">Add a usual cost with =, e.g. <b>USPS=5.50</b>. Picking that option fills in the cost; you can still change it per sale.</div>
   `, () => {
     const f = formData();
     const ops = ['marginPct','laborRate','feesPct','overheadSpread'].map(k => up('Settings', {key:k, value:num(f[k])}));
     ops.push(up('Settings', {key:'taxRate', value: f.taxRate === '' ? '' : num(f.taxRate)}));
     ops.push(up('Settings', {key:'channels', value: f.channels || DEFAULTS.channels}));
+    ops.push(up('Settings', {key:'deliveryOptions', value: f.deliveryOptions || DEFAULTS.deliveryOptions}));
     commit(ops); closeSheet(); toast('Pricing rules saved');
   });
 }
@@ -949,7 +1063,8 @@ async function connect() {
 function exportCsv() {
   const rows = [['Type','Date','Name','Category / Product','Vendor / Customer','Qty','Amount','Notes']];
   db.Purchases.forEach(p => rows.push(['Purchase', p.date, p.item, p.category, p.vendor, p.qty, -p.amount, p.notes]));
-  db.Sales.forEach(s => rows.push(['Sale', s.date, s.product, s.channel, s.customer, s.qty, s.qty * s.unitPrice, s.notes]));
+  db.Sales.forEach(s => { rows.push(['Sale', s.date, s.product, s.channel, s.customer, s.qty, saleRev(s), s.notes]);
+    if (s.deliveryCost) rows.push(['Delivery', s.date, s.deliveryMethod || 'Delivery', s.product, s.customer, 1, -s.deliveryCost, '']); });
   const csv = rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
@@ -982,9 +1097,27 @@ const ACT = {
     commitQuiet([up('Categories', {id: uid('c'), name, type: $('#ncType').value, icon: $('#ncIcon').value.trim() || '🏷️'})]);
     $('[name=category]').value = name; $('#catChips').innerHTML = catChips(name); $('#catChips').dataset.touched = '1'; $('#newCat').hidden = true; toast('Category added');
   },
-  pickProduct: a => { $('[name=product]').value = a.dataset.p; $$('[data-act=pickProduct]').forEach(c => c.classList.toggle('on', c === a)); if (!num($('[name=unitPrice]').value)) $('[name=unitPrice]').value = a.dataset.price; updateSaleTotal(); },
+  pickProduct: a => { $('#sheetBody [name=product]').value = a.dataset.p; $$('[data-act=pickProduct]').forEach(c => c.classList.toggle('on', c === a)); if (!num($('#sheetBody [name=unitPrice]').value)) $('#sheetBody [name=unitPrice]').value = a.dataset.price; updateSaleTotal(); },
   pickChannel: a => { const on = !a.classList.contains('on'); $$('[data-act=pickChannel]').forEach(c => c.classList.remove('on')); a.classList.toggle('on', on); $('[name=channel]').value = on ? a.dataset.c : ''; },
   pickIcon: a => { $('[name=icon]').value = a.dataset.i; },
+  simRecipe: a => { sim = simFromRecipe(db.Recipes.find(r => r.id === a.dataset.id)); store(LS.sim, sim); render(); },
+  simReset: () => { sim = simFromRecipe(db.Recipes.find(r => r.name === sim.recipe)); store(LS.sim, sim); render(); toast('Reset'); },
+  simDelivery: a => {
+    const on = !a.classList.contains('on');
+    $$('[data-act=simDelivery]').forEach(c => c.classList.remove('on')); a.classList.toggle('on', on);
+    sim.deliveryMethod = on ? a.dataset.d : '';
+    if (on && a.dataset.cost !== '') { sim.deliveryCost = num(a.dataset.cost); $('[data-k=deliveryCost]').value = sim.deliveryCost; }
+    store(LS.sim, sim); simUpdate();
+  },
+  simRecord: () => saleForm(null, null, {product: sim.recipe, qty: num(sim.qty) || 1, unitPrice: num(sim.price),
+    deliveryMethod: sim.deliveryMethod, deliveryCost: num(sim.deliveryCost) || '', deliveryCharge: num(sim.deliveryCharge) || ''}),
+  pickDelivery: a => {
+    const on = !a.classList.contains('on');
+    $$('[data-act=pickDelivery]').forEach(c => c.classList.remove('on')); a.classList.toggle('on', on);
+    $('#sheetBody [name=deliveryMethod]').value = on ? a.dataset.d : '';
+    if (on && a.dataset.cost !== '') $('#sheetBody [name=deliveryCost]').value = a.dataset.cost;
+    updateSaleTotal();
+  },
   addExtra: () => { $('#extras').insertAdjacentHTML('beforeend', extraRow({materialId:'', qty:1})); },
   removeExtra: a => { a.closest('.extra').remove(); recipeCalc(); },
   deletePurchase: a => { if (confirm('Delete this purchase?')) { commit([del('Purchases', a.dataset.id)]); closeSheet(); toast('Deleted'); } },
@@ -1013,7 +1146,13 @@ const INPUT = {
   },
   toggleMat: el => { $('#matFields').hidden = !el.checked; },
   toggleGift: el => { $('#priceField').hidden = el.checked; $('#chanField').hidden = el.checked; updateSaleTotal(); },
-  saleTotal: updateSaleTotal, recipeCalc, matCalc
+  saleTotal: updateSaleTotal, recipeCalc, matCalc,
+  sim: el => {
+    const k = el.dataset.k;
+    sim[k] = el.type === 'checkbox' ? el.checked : el.value;
+    if (k === 'includeLabor') $('#simLabor').hidden = !el.checked;
+    store(LS.sim, sim); simUpdate();
+  }
 };
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-tab]');
